@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Trilhas de Jurisprudência</title>
+<meta name="theme-color" content="#0b0d10" />
+<meta name="description" content="Questões de jurisprudência e lei seca em lições curtas." />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/png" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Trilhas Juris" />
+<link rel="stylesheet" href="app.css" />
+<script src="lucide.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* VOICE: o mesmo vade mecum escuro do app "Certo ou Errado", agora com trilhas e lições curtas.
+   IDEA: um caderno de súmulas que vira jogo: cada lição é uma página do caderno, com o fundamento grifado.
+   PICTURE: o próprio app; na lição, a questão grande e a folha de correção sobe de baixo.
+   COLOUR and TYPE: fundo #0b0d10, superfícies #14171c, azul #2d9cdb; verde e vermelho só para certo/errado; Inter.
+   LAYOUT: menu lateral no computador, barra inferior no celular, conteúdo em coluna de 4xl. */
+body { padding-top: env(safe-area-inset-top); background:#0b0d10; color:#e5e7eb; font-family:'Inter',system-ui,sans-serif; }
+.hl-green { background:rgba(16,185,129,.22); color:#6ee7b7; border-bottom:2px solid #10b981; padding:1px 4px; border-radius:4px; font-weight:600; }
+.hl-red { background:rgba(239,68,68,.22); color:#fca5a5; border-bottom:2px solid #ef4444; padding:1px 4px; border-radius:4px; font-weight:600; }
+::-webkit-scrollbar { width:6px; height:6px; } ::-webkit-scrollbar-track { background:#0b0d10; } ::-webkit-scrollbar-thumb { background:#262b35; border-radius:3px; }
+.sheet { transform:translateY(100%); transition:transform .22s ease-out; } .sheet.open { transform:none; }
+.blank { display:inline-block; min-width:5.5em; border-bottom:2px solid #6b7280; margin:0 2px; text-align:center; color:#93c5fd; }
+.tok { display:inline-block; padding:1px 3px; margin:1px -2px; border-radius:10px; border:1px solid transparent; cursor:pointer; }
+.tok:hover { background:#1b1f26; } .tok.on { border-color:#2d9cdb; background:rgba(45,156,219,.15); }
+.tok.ok { border-color:#10b981; background:rgba(16,185,129,.18); } .tok.bad { border-color:#ef4444; background:rgba(239,68,68,.18); }
+.tok.miss { border-color:#f59e0b; border-style:dashed; }
+input, select, textarea { font-size:16px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid #2d9cdb; outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { .sheet { transition:none; } }
+</style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row bg-bg text-gray-100 antialiased selection:bg-brand/30">
+
+<!-- Cabeçalho mobile -->
+<header class="md:hidden flex items-center justify-between px-4 py-3 bg-surface border-b border-borderSubtle sticky top-0 z-30">
+  <div class="flex items-center gap-2">
+    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-brand/15 text-brand"><i data-lucide="scale" class="w-4 h-4"></i></span>
+    <div class="text-xs font-bold text-brand leading-tight">TRILHAS DE<br>JURISPRUDÊNCIA</div>
+  </div>
+  <div class="flex items-center gap-2">
+    <span class="stat-streak text-xs font-semibold px-2.5 py-1 rounded-full bg-surfaceHover border border-borderSubtle text-amber-300 inline-flex items-center gap-1"><i data-lucide="flame" class="w-3.5 h-3.5"></i><b>0</b></span>
+    <span class="stat-xp text-xs font-semibold px-2.5 py-1 rounded-full bg-surfaceHover border border-borderSubtle text-sky-300 inline-flex items-center gap-1"><i data-lucide="zap" class="w-3.5 h-3.5"></i><b>0</b></span>
+    <button data-act="syncPill" class="syncPill text-xs font-semibold px-2.5 py-1 rounded-full border border-borderSubtle text-gray-400 inline-flex items-center gap-1" aria-label="Sincronização com o Google Drive"><i data-lucide="cloud" class="w-3.5 h-3.5"></i><span>Drive</span></button>
+    <button data-nav="ajustes" class="p-2 rounded-lg text-gray-300 hover:bg-surfaceHover" aria-label="Ajustes"><i data-lucide="sliders-horizontal" class="w-5 h-5"></i></button>
+  </div>
+</header>
+
+<!-- Menu lateral -->
+<aside class="hidden md:flex sticky top-0 h-screen w-72 bg-surface border-r border-borderSubtle flex-col shrink-0">
+  <div class="flex items-center gap-3 px-5 py-4 border-b border-borderSubtle">
+    <div class="w-9 h-9 rounded-xl bg-brand/15 border border-brand/30 flex items-center justify-center text-brand"><i data-lucide="scale" class="w-5 h-5"></i></div>
+    <div><p class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Vade Mecum Pessoal</p><h1 class="text-sm font-bold text-brand leading-snug">TRILHAS DE JURISPRUDÊNCIA</h1></div>
+  </div>
+  <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+    <button data-nav="hoje" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-surfaceHover"><i data-lucide="sun" class="w-4 h-4"></i><span>Hoje</span></button>
+    <div class="pt-3 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Trilhas</div>
+    <button data-nav="trilhas" data-area="juris" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-surfaceHover"><i data-lucide="scale" class="w-4 h-4"></i><span>Jurisprudência</span></button>
+    <button data-nav="trilhas" data-area="lei" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-surfaceHover"><i data-lucide="scroll-text" class="w-4 h-4"></i><span>Lei Seca</span></button>
+    <div class="pt-3 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Estudo</div>
+    <button data-nav="revisar" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-surfaceHover"><i data-lucide="rotate-ccw" class="w-4 h-4"></i><span class="flex-1 text-left">Revisar</span><span class="rev-badge hidden text-[11px] px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300"></span></button>
+    <button data-nav="desempenho" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-surfaceHover"><i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>Desempenho</span></button>
+    <div class="pt-3 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Acervo</div>
+    <button data-nav="gerenciar" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-surfaceHover"><i data-lucide="folder-pen" class="w-4 h-4"></i><span>Minhas questões</span></button>
+    <button data-nav="ajustes" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-surfaceHover"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>Ajustes e backup</span></button>
+  </nav>
+  <div class="p-4 border-t border-borderSubtle text-xs text-gray-400 space-y-2">
+    <div class="flex justify-between"><span>Sequência</span><span class="stat-streak font-semibold text-amber-300"><b>0</b> dias</span></div>
+    <div class="flex justify-between"><span>XP</span><span class="stat-xp font-semibold text-sky-300"><b>0</b></span></div>
+    <div class="flex justify-between"><span>Acervo</span><span id="sideCount" class="font-semibold text-gray-200">0 questões</span></div>
+    <button data-act="syncPill" class="w-full text-left text-[11px] text-gray-500 pt-1 hover:text-white inline-flex items-center gap-1.5"><i data-lucide="cloud" class="w-3.5 h-3.5"></i><span id="syncLine"></span></button>
+    <button data-act="instalar" class="instBtn hidden w-full mt-2 px-3 py-2 rounded-xl bg-brand/15 border border-brand/40 text-brand text-xs font-semibold inline-flex items-center justify-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i>Instalar app</button>
+  </div>
+</aside>
+
+<main class="flex-1 min-w-0 pb-24 md:pb-10">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
+    <div id="modeBanner" class="hidden mb-4 px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm"></div>
+    <section id="view-hoje" class="view space-y-4"></section>
+    <section id="view-trilhas" class="view hidden space-y-4"></section>
+    <section id="view-trilha" class="view hidden space-y-4"></section>
+    <section id="view-revisar" class="view hidden space-y-4"></section>
+    <section id="view-desempenho" class="view hidden space-y-5"></section>
+    <section id="view-gerenciar" class="view hidden space-y-4"></section>
+    <section id="view-ajustes" class="view hidden space-y-4"></section>
+  </div>
+</main>
+
+<!-- Barra inferior mobile -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-borderSubtle flex items-center justify-around py-2">
+  <button data-nav="hoje" class="bnav flex flex-col items-center gap-0.5 text-gray-400 text-[11px] font-medium px-3 py-1"><i data-lucide="sun" class="w-5 h-5"></i><span>Hoje</span></button>
+  <button data-nav="trilhas" class="bnav flex flex-col items-center gap-0.5 text-gray-400 text-[11px] font-medium px-3 py-1"><i data-lucide="route" class="w-5 h-5"></i><span>Trilhas</span></button>
+  <button data-nav="revisar" class="bnav flex flex-col items-center gap-0.5 text-gray-400 text-[11px] font-medium px-3 py-1"><i data-lucide="rotate-ccw" class="w-5 h-5"></i><span>Revisar</span></button>
+  <button data-nav="desempenho" class="bnav flex flex-col items-center gap-0.5 text-gray-400 text-[11px] font-medium px-3 py-1"><i data-lucide="bar-chart-3" class="w-5 h-5"></i><span>Desempenho</span></button>
+  <button data-nav="gerenciar" class="bnav flex flex-col items-center gap-0.5 text-gray-400 text-[11px] font-medium px-3 py-1"><i data-lucide="folder-pen" class="w-5 h-5"></i><span>Questões</span></button>
+</nav>
+
+<!-- Player da lição (tela cheia) -->
+<div id="player" class="hidden fixed inset-0 z-50 bg-bg flex flex-col">
+  <div class="max-w-2xl w-full mx-auto px-4 pt-4 flex items-center gap-3">
+    <button data-act="sairLicao" class="p-2 -ml-2 rounded-lg text-gray-400 hover:text-white hover:bg-surfaceHover" aria-label="Sair da lição"><i data-lucide="x" class="w-6 h-6"></i></button>
+    <div class="flex-1 h-3 rounded-full bg-surfaceHover overflow-hidden"><div id="pBar" class="h-full bg-brand rounded-full transition-all" style="width:0%"></div></div>
+    <button id="pSpeak" data-act="falar" class="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-surfaceHover" aria-label="Ler em voz alta"><i data-lucide="volume-2" class="w-5 h-5"></i></button>
+  </div>
+  <div class="flex-1 overflow-y-auto">
+    <div class="max-w-2xl mx-auto px-4 pt-4 pb-72 space-y-4">
+      <div class="flex items-center justify-between gap-2 min-h-[28px]">
+        <span id="pCount" class="text-sm text-gray-400"></span>
+        <span id="pCombo" class="hidden text-xs font-bold px-3 py-1 rounded-full bg-amber-400 text-gray-900 inline-flex items-center gap-1"><i data-lucide="flame" class="w-3.5 h-3.5"></i><span></span></span>
+      </div>
+      <p id="pMeta" class="text-xs font-semibold text-brand"></p>
+      <p id="pTipo" class="text-sm font-semibold text-gray-400"></p>
+      <div id="pBody"></div>
+    </div>
+  </div>
+  <div class="border-t border-borderSubtle bg-bg">
+    <div class="max-w-2xl mx-auto p-4"><button id="pCheck" data-act="verificar" disabled class="w-full py-4 rounded-2xl bg-brand hover:bg-brandHover disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-base">Verificar</button></div>
+  </div>
+  <div id="pSheet" class="sheet fixed left-0 right-0 bottom-0 z-10 border-t">
+    <div class="max-w-2xl mx-auto p-5 space-y-3 max-h-[70vh] overflow-y-auto">
+      <div class="flex items-center gap-2"><i id="fbIcon" data-lucide="check" class="w-6 h-6"></i><h3 id="fbTitle" class="text-lg font-bold"></h3></div>
+      <p id="fbExpl" class="text-sm text-gray-200 leading-relaxed"></p>
+      <div id="fbDiff" class="hidden p-3 rounded-xl bg-bg/60 border border-rose-500/30 space-y-1">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-rose-300">Onde está o erro da assertiva</div>
+        <p id="fbDiffText" class="text-sm text-gray-200 leading-relaxed"></p>
+      </div>
+      <div id="fbFund" class="hidden p-3 rounded-xl bg-bg/60 border border-borderSubtle space-y-1">
+        <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Fundamento</span><span id="fbRef" class="text-xs text-gray-400 text-right"></span></div>
+        <p id="fbFundText" class="text-sm text-gray-100 leading-relaxed"></p>
+      </div>
+      <a id="fbFonte" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:underline"><span>Consultar fonte</span><i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>
+      <button data-act="proxima" class="w-full py-4 rounded-2xl bg-brand hover:bg-brandHover text-white font-bold">Próxima</button>
+    </div>
+  </div>
+  <!-- Resultado -->
+  <div id="pResult" class="hidden absolute inset-0 bg-bg flex items-center justify-center p-6">
+    <div class="w-full max-w-md text-center space-y-5">
+      <svg viewBox="0 0 200 120" class="w-48 mx-auto" aria-hidden="true">
+        <path d="M10 110 L70 40 L100 70 L135 25 L190 110 Z" fill="#14171c" stroke="#232832" stroke-width="2"/>
+        <path d="M135 25 L150 45 L140 42 L132 50 L124 40 Z" fill="#e5e7eb" opacity=".85"/>
+        <path d="M10 110 Q60 90 100 100 T190 110" fill="none" stroke="#2d9cdb" stroke-width="3" stroke-dasharray="4 6"/>
+        <circle cx="135" cy="25" r="5" fill="#f59e0b"/>
+      </svg>
+      <p id="rKicker" class="text-xs font-bold uppercase tracking-wider text-amber-300"></p>
+      <h2 id="rTitle" class="text-3xl font-extrabold"></h2>
+      <div id="rPct" class="text-6xl font-extrabold text-white"></div>
+      <p id="rSub" class="text-gray-400"></p>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="p-4 rounded-2xl bg-surface border border-borderSubtle"><div id="rXp" class="text-xl font-bold text-sky-300"></div><div class="text-xs text-gray-400">nesta sessão</div></div>
+        <div class="p-4 rounded-2xl bg-surface border border-borderSubtle"><div id="rStreak" class="text-xl font-bold text-amber-300"></div><div class="text-xs text-gray-400">de sequência</div></div>
+      </div>
+      <div class="space-y-2">
+        <button id="rNext" data-act="rProxima" class="w-full py-4 rounded-2xl bg-brand hover:bg-brandHover text-white font-bold">Próxima lição</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button data-act="rVoltar" class="py-3 rounded-2xl bg-surface border border-borderSubtle font-semibold hover:bg-surfaceHover">Voltar</button>
+          <button id="rRepeat" data-act="rRepetir" class="py-3 rounded-2xl bg-surface border border-borderSubtle font-semibold hover:bg-surfaceHover">Repetir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal genérico -->
+<div id="modal" class="hidden fixed inset-0 z-[60] items-start sm:items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm overflow-y-auto">
+  <div id="modalBox" class="w-full max-w-2xl rounded-2xl bg-surface border border-borderSubtle p-5 space-y-4 my-auto"></div>
+</div>
+
+<div id="toast" class="fixed top-4 right-4 z-[70] hidden max-w-sm px-4 py-2.5 rounded-xl bg-surface border border-brand/50 text-sm text-white shadow-xl"></div>
+
+<script>
+{
+/* ============ utilidades ============ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const icons = () => { try { window.lucide && lucide.createIcons(); } catch (e) {} };
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[.,;:!?"“”'()]/g,' ').replace(/\s+/g,' ').trim();
+const pad = n => String(n).padStart(2,'0');
+const dia = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const ontem = () => { const d = new Date(); d.setDate(d.getDate()-1); return dia(d); };
+const uid = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const shuffle = a => { const b = [...a]; for (let i = b.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [b[i],b[j]] = [b[j],b[i]]; } return b; };
+const safeUrl = u => /^https:\/\//i.test(String(u||'')) ? u : '';
+function lev(a, b) { const m = a.length, n = b.length; if (Math.abs(m-n) > 2) return 9; const d = Array.from({length:m+1}, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[m][n]; }
+function hl(text, span, cls) {
+  const t = esc(text); if (!span || !String(span).trim()) return t;
+  const s = esc(String(span).trim()); const i = t.toLowerCase().indexOf(s.toLowerCase());
+  if (i < 0) return t; return t.slice(0,i) + `<span class="${cls}">` + t.slice(i, i+s.length) + '</span>' + t.slice(i+s.length);
+}
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 3200); }
+
+const TIPOS = { ce: 'Certo ou errado', multipla: 'Escolha a alternativa', lacuna: 'Complete a frase', palavra: 'Toque na(s) palavra(s) errada(s)' };
+const CATS = { sumula: 'Súmula', informativo: 'Informativo', tema: 'Tema RG/Repetitivo', tese: 'Jurisprudência em Teses', lei: 'Lei seca', outro: 'Outro' };
+const CORES = ['#2d9cdb','#10b981','#f59e0b','#ef4444','#a78bfa','#ec4899','#14b8a6','#eab308'];
+
+/* ============ estado e armazenamento ============ */
+const COLS = ['trilhas','licoes','questoes','plicoes','revisao','historico'];
+const DEF_GERAL = { xp: 0, streak: 0, ultimoDia: '', meta: 5, hoje: { data: '', n: 0 }, desbloqueio: true, voz: true, ultimaLicao: '' };
+const S = { trilhas:{}, licoes:{}, questoes:{}, plicoes:{}, revisao:{}, historico:{}, geral: { ...DEF_GERAL }, tomb: {} };
+const LKEY = 'trilhas_juris_pwa_v1', SKEY = 'trilhas_juris_sync_v1';
+const MODE = 'local';
+function saveLocal() { try { localStorage.setItem(LKEY, JSON.stringify(S)); } catch (e) { toast('Não consegui salvar neste aparelho (armazenamento cheio?). Exporte um backup.'); } }
+function loadLocal() { try { const raw = localStorage.getItem(LKEY); if (raw) { const p = JSON.parse(raw); COLS.forEach(c => { if (p[c]) S[c] = p[c]; }); if (p.geral) S.geral = { ...DEF_GERAL, ...p.geral }; S.tomb = p.tomb || {}; } } catch (e) {} }
+function put(col, id, obj) {
+  const now = Date.now();
+  if (col === 'progresso') { const b = JSON.parse(JSON.stringify(obj || {})); delete b.id; S.geral = { ...DEF_GERAL, ...b, _t: now }; }
+  else if (obj === null) { delete S[col][id]; S.tomb[col + '/' + id] = now; }
+  else { const b = JSON.parse(JSON.stringify(obj)); S[col][id] = { ...b, id, _t: now }; delete S.tomb[col + '/' + id]; }
+  saveLocal(); agendarSync();
+}
+const putGeral = patch => put('progresso', 'geral', { ...S.geral, ...patch });
+
+/* ---------- sincronização com o Google Drive ---------- */
+const CLIENT_ID = '742734115952-3ta5bni9c86njon298ceto48d3vkv5e2.apps.googleusercontent.com';
+const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const ARQ = 'trilhas-dados.json';
+let SY = { conectado: false, email: '', token: '', exp: 0, fileId: '', ultimo: 0 };
+try { SY = { ...SY, ...JSON.parse(localStorage.getItem(SKEY) || '{}') }; } catch (e) {}
+const saveSY = () => { try { localStorage.setItem(SKEY, JSON.stringify(SY)); } catch (e) {} };
+let syncEstado = 'off', syncMsg = '', tokenClient = null, tokenResolve = null, tokenReject = null, syncRodando = false, syncDeNovo = false, syncT = null;
+function setSync(e, m = '') { syncEstado = e; syncMsg = m; syncLine(); }
+function syncLine() {
+  const txt = { off: 'Só neste aparelho', ok: 'Sincronizado com o Drive' + (SY.ultimo ? ' · ' + new Date(SY.ultimo).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : ''), rodando: 'Sincronizando…', auth: 'Toque para sincronizar', offline: 'Sem internet: salvo no aparelho', erro: 'Erro ao sincronizar' }[syncEstado] || '';
+  const el = $('#syncLine'); if (el) el.textContent = txt;
+  $$('.syncPill').forEach(p => { p.dataset.estado = syncEstado; p.querySelector('span').textContent = { off: 'Drive', ok: 'Drive', rodando: 'Sinc…', auth: 'Sincronizar', offline: 'Offline', erro: 'Erro' }[syncEstado];
+    p.className = 'syncPill text-xs font-semibold px-2.5 py-1 rounded-full border inline-flex items-center gap-1 ' + ({ ok: 'border-emerald-500/40 text-emerald-300', auth: 'border-amber-500/50 text-amber-300 bg-amber-500/10', erro: 'border-rose-500/50 text-rose-300', offline: 'border-borderSubtle text-gray-400', rodando: 'border-brand/50 text-brand', off: 'border-borderSubtle text-gray-400' }[syncEstado] || ''); });
+  const b = $('#modeBanner'); if (!b) return;
+  if (!SY.conectado) { b.classList.remove('hidden'); b.innerHTML = `<div class="flex flex-wrap items-center gap-3"><span class="flex-1">Seus dados estão só neste aparelho. Conecte o Google Drive para salvar na nuvem e usar no PC e no celular.</span><button data-act="driveConectar" class="px-3 py-2 rounded-xl bg-amber-400 text-gray-900 text-xs font-bold">Conectar Google Drive</button></div>`; }
+  else if (syncEstado === 'auth') { b.classList.remove('hidden'); b.innerHTML = `<div class="flex flex-wrap items-center gap-3"><span class="flex-1">O acesso ao Drive expirou. Suas respostas estão salvas no aparelho; toque para enviar ao Drive.</span><button data-act="driveSync" class="px-3 py-2 rounded-xl bg-amber-400 text-gray-900 text-xs font-bold">Sincronizar</button></div>`; }
+  else if (syncEstado === 'erro') { b.classList.remove('hidden'); b.textContent = 'Erro ao sincronizar com o Drive: ' + syncMsg + '. Seus dados continuam salvos neste aparelho.'; }
+  else b.classList.add('hidden');
+}
+function gis() { return window.google && google.accounts && google.accounts.oauth2; }
+function pedirToken(prompt) {
+  return new Promise((res, rej) => {
+    if (!gis()) { rej({ msg: 'O login do Google ainda não carregou. Verifique a internet e tente de novo.' }); return; }
+    if (!tokenClient) tokenClient = google.accounts.oauth2.initTokenClient({ client_id: CLIENT_ID, scope: SCOPE,
+      callback: r => { if (r && r.access_token) { SY.token = r.access_token; SY.exp = Date.now() + ((r.expires_in || 3600) - 120) * 1000; saveSY(); tokenResolve && tokenResolve(); } else tokenReject && tokenReject({ msg: (r && r.error) || 'sem token' }); },
+      error_callback: e => tokenReject && tokenReject({ msg: (e && (e.message || e.type)) || 'login cancelado' }) });
+    tokenResolve = res; tokenReject = rej;
+    tokenClient.requestAccessToken({ prompt, login_hint: SY.email || undefined });
+  });
+}
+const tokenValido = () => SY.token && Date.now() < SY.exp;
+async function api(url, opt = {}) {
+  const r = await fetch(url, { ...opt, headers: { ...(opt.headers || {}), Authorization: 'Bearer ' + SY.token } });
+  if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; try { const j = await r.json(); e.message = (j.error && j.error.message) || e.message; } catch (x) {} throw e; }
+  return r;
+}
+async function acharArquivo() {
+  const q = encodeURIComponent(`name='${ARQ}' and trashed=false`);
+  const j = await (await api(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime desc&fields=files(id,modifiedTime)`)).json();
+  return j.files && j.files[0] ? j.files[0].id : '';
+}
+async function baixar(id) { return await (await api(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`)).json(); }
+async function criar(data) {
+  const bnd = 'trilhas' + Date.now(); const meta = { name: ARQ, mimeType: 'application/json', description: 'Dados do app Trilhas de Jurisprudência (questões e progresso). Não apague.' };
+  const body = `--${bnd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bnd}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(data)}\r\n--${bnd}--`;
+  const j = await (await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bnd }, body })).json();
+  return j.id;
+}
+async function enviar(id, data) { await api(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); }
+const estado = () => ({ app: 'trilhas-juris', versao: 2, trilhas: S.trilhas, licoes: S.licoes, questoes: S.questoes, plicoes: S.plicoes, revisao: S.revisao, historico: S.historico, geral: S.geral, tomb: S.tomb });
+function mesclar(a, b) {
+  const out = { app: 'trilhas-juris', versao: 2, tomb: { ...(a.tomb || {}) } };
+  Object.entries(b.tomb || {}).forEach(([k, t]) => { if (!out.tomb[k] || t > out.tomb[k]) out.tomb[k] = t; });
+  COLS.forEach(c => { const A = a[c] || {}, B = b[c] || {}, m = {};
+    new Set([...Object.keys(A), ...Object.keys(B)]).forEach(id => { const x = A[id], y = B[id]; let w = !x ? y : !y ? x : ((y._t || 0) > (x._t || 0) ? y : x);
+      const td = out.tomb[c + '/' + id]; if (w && td && td >= (w._t || 0)) w = null; if (w) m[id] = w; });
+    out[c] = m; });
+  const ga = a.geral || {}, gb = b.geral || {}; out.geral = (gb._t || 0) > (ga._t || 0) ? gb : ga;
+  return out;
+}
+function canon(o) { if (Array.isArray(o)) return '[' + o.map(canon).join(',') + ']'; if (o && typeof o === 'object') return '{' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + canon(o[k])).join(',') + '}'; return JSON.stringify(o); }
+function aplicar(m) { COLS.forEach(c => S[c] = m[c] || {}); S.geral = { ...DEF_GERAL, ...(m.geral || {}) }; S.tomb = m.tomb || {}; }
+async function sync(interativo = false) {
+  if (!SY.conectado) { setSync('off'); return; }
+  if (!navigator.onLine) { setSync('offline'); return; }
+  if (syncRodando) { syncDeNovo = true; return; }
+  syncRodando = true; setSync('rodando');
+  try {
+    if (!tokenValido()) { if (!interativo) { setSync('auth'); return; } await pedirToken(''); }
+    let remoto = null;
+    if (!SY.fileId) SY.fileId = await acharArquivo();
+    if (SY.fileId) { try { remoto = await baixar(SY.fileId); } catch (e) { if (e.status === 404) { SY.fileId = ''; remoto = null; } else throw e; } }
+    const local = estado(); const m = remoto ? mesclar(local, remoto) : local;
+    if (canon(m) !== canon(local)) { aplicar(m); saveLocal(); render(); }
+    if (!remoto) SY.fileId = await criar(m); else if (canon(m) !== canon({ ...remoto, app: m.app, versao: m.versao })) await enviar(SY.fileId, m);
+    SY.ultimo = Date.now(); saveSY(); setSync('ok');
+  } catch (e) {
+    if (e.status === 401) { SY.token = ''; saveSY(); setSync('auth'); }
+    else if (e.status === 403 && /scope|insufficient/i.test(e.message)) { SY.token = ''; saveSY(); setSync('auth'); }
+    else setSync('erro', e.msg || e.message || 'falha');
+  } finally { syncRodando = false; if (syncDeNovo) { syncDeNovo = false; setTimeout(() => sync(false), 500); } }
+}
+function agendarSync() { clearTimeout(syncT); if (SY.conectado) syncT = setTimeout(() => sync(false), 2500); }
+async function conectarDrive() {
+  try {
+    setSync('rodando'); await pedirToken('consent');
+    try { const j = await (await api('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName)')).json(); SY.email = (j.user && j.user.emailAddress) || ''; } catch (e) {}
+    SY.conectado = true; SY.fileId = ''; saveSY(); await sync(true); toast('Google Drive conectado' + (SY.email ? ': ' + SY.email : '') + '.'); render();
+  } catch (e) { setSync(SY.conectado ? 'erro' : 'off', e.msg || e.message); toast('Não conectou: ' + (e.msg || e.message || 'cancelado')); }
+}
+function desconectarDrive() { try { if (SY.token && gis()) google.accounts.oauth2.revoke(SY.token, () => {}); } catch (e) {} SY = { conectado: false, email: '', token: '', exp: 0, fileId: '', ultimo: 0 }; saveSY(); setSync('off'); render(); toast('Drive desconectado. Os dados continuam neste aparelho e no arquivo do Drive.'); }
+window.addEventListener('online', () => sync(false));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(false); });
+setInterval(() => { if (document.visibilityState === 'visible') sync(false); }, 120000);
+
+function init() { loadLocal(); render(); setSync(SY.conectado ? (tokenValido() ? 'rodando' : 'auth') : 'off'); if (SY.conectado && tokenValido()) sync(false); }
+let rT = null; function scheduleRender() { clearTimeout(rT); rT = setTimeout(render, 60); }
+
+/* ============ consultas ============ */
+const byOrd = (a, b) => (a.ordem ?? 0) - (b.ordem ?? 0) || String(a.titulo || a.nome || '').localeCompare(String(b.titulo || b.nome || ''), 'pt');
+const trilhasL = () => Object.values(S.trilhas).sort(byOrd);
+const licoesDe = tid => Object.values(S.licoes).filter(l => l.trilhaId === tid).sort(byOrd);
+const questoesDe = lid => Object.values(S.questoes).filter(q => q.licaoId === lid).sort((a,b) => (a.ordem ?? 0) - (b.ordem ?? 0) || (a.criadoEm ?? 0) - (b.criadoEm ?? 0));
+const trilhaDeQ = q => (S.licoes[q.licaoId] || {}).trilhaId;
+const SECS = [
+  { k: 'teses', nome: 'Juris em Teses', ic: 'file-check-2', cat: 'tese' },
+  { k: 'sumulas', nome: 'Súmulas', ic: 'bookmark-check', cat: 'sumula' },
+  { k: 'informativos', nome: 'Informativos STF e STJ', ic: 'newspaper', cat: 'informativo' },
+  { k: 'temas', nome: 'RG e Repetitivos', ic: 'layers', cat: 'tema' },
+  { k: 'outros', nome: 'Lei seca e outros', ic: 'scroll-text', cat: 'lei', opcional: true }];
+const SECMAP = Object.fromEntries(SECS.map(x => [x.k, x]));
+const CAT2SEC = { tese: 'teses', sumula: 'sumulas', informativo: 'informativos', tema: 'temas', lei: 'outros', outro: 'outros' };
+function secKey(v) { if (SECMAP[v]) return v; const n = norm(v); if (!n) return 'outros'; if (/tese/.test(n)) return 'teses'; if (/sumul/.test(n)) return 'sumulas'; if (/inform/.test(n)) return 'informativos'; if (/tema|repercuss|repetitiv|\brg\b|\brr\b/.test(n)) return 'temas'; return 'outros'; }
+const isLei = tid => (S.trilhas[tid] || {}).tipo === 'lei';
+const areaDe = tid => isLei(tid) ? 'lei' : 'juris';
+const AREAS = { juris: { nome: 'Jurisprudência', ic: 'scale' }, lei: { nome: 'Lei Seca', ic: 'scroll-text' } };
+const trilhasArea = ar => trilhasL().filter(t => areaDe(t.id) === ar);
+const secLei = v => String(v || '').trim() || 'Geral';
+const secDe = l => isLei(l.trilhaId) ? secLei(l.secao) : secKey(l.secao);
+const secNome = l => isLei(l.trilhaId) ? secLei(l.secao) : SECMAP[secKey(l.secao)].nome;
+const catDe = l => isLei(l.trilhaId) ? 'lei' : SECMAP[secKey(l.secao)].cat;
+function blocos(tid) {
+  const ls = licoesDe(tid);
+  if (!isLei(tid)) return SECS.map(x => ({ ...x, ls: ls.filter(l => secKey(l.secao) === x.k) })).filter(b => !b.opcional || b.ls.length);
+  const m = new Map(); ls.forEach(l => { const k = secLei(l.secao); if (!m.has(k)) m.set(k, []); m.get(k).push(l); });
+  return [...m.entries()].map(([k, arr]) => ({ k, nome: k, ic: 'scroll-text', cat: 'lei', ls: arr }));
+}
+function secoes(tid) { return new Map(blocos(tid).map(b => [b.k, b.ls])); }
+const abertas = {}; const fechadas = {}; const isOpen = (tid, k) => !!abertas[tid + ':' + k];
+const melhor = lid => (S.plicoes[lid] || {}).melhor;
+const concluida = lid => (melhor(lid) ?? -1) >= 70;
+function liberada(l) {
+  if (!S.geral.desbloqueio) return true;
+  const arr = secoes(l.trilhaId).get(secDe(l)) || []; const i = arr.findIndex(x => x.id === l.id);
+  return i <= 0 || concluida(arr[i-1].id);
+}
+function progTrilha(tid) { const ls = licoesDe(tid); return { feitas: ls.filter(l => concluida(l.id)).length, total: ls.length }; }
+const ordemTrilha = tid => [...secoes(tid).values()].flat();
+function proximaDaTrilha(tid) { const ls = ordemTrilha(tid).filter(l => questoesDe(l.id).length); return ls.find(l => !concluida(l.id) && liberada(l)) || ls.find(l => !concluida(l.id)) || ls[0]; }
+const revDue = () => Object.values(S.revisao).filter(r => S.questoes[r.id] && (r.due || 0) <= Date.now());
+
+/* ============ navegação ============ */
+const VIEWS = ['hoje','trilhas','trilha','revisar','desempenho','gerenciar','ajustes'];
+let view = 'hoje', trilhaAberta = null, gSel = { lic: null };
+function go(v, opts = {}) {
+  if (!VIEWS.includes(v)) v = 'hoje';
+  view = v; if (opts.trilha) trilhaAberta = opts.trilha;
+  const h = v === 'trilha' ? 'trilhas' : v;
+  if (location.hash !== '#' + h) { try { history.replaceState(null, '', '#' + h); } catch (e) { location.hash = h; } }
+  render(); window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== view && VIEWS.includes(h)) { view = h; render(); } });
+
+/* ============ render ============ */
+function render() {
+  const nRev = revDue().length;
+  $$('.stat-streak b').forEach(b => b.textContent = S.geral.ultimoDia === dia() || S.geral.ultimoDia === ontem() ? S.geral.streak : 0);
+  $$('.stat-xp b').forEach(b => b.textContent = S.geral.xp);
+  $('#sideCount').textContent = `${Object.keys(S.questoes).length} questões`;
+  $$('.rev-badge').forEach(b => { b.textContent = nRev; b.classList.toggle('hidden', !nRev); });
+  const navKey = view === 'trilha' ? 'trilhas' : view; const curArea = view === 'trilha' ? areaDe(trilhaAberta) : areaSel;
+  $$('.nav-item').forEach(b => { const on = b.dataset.nav === navKey && (!b.dataset.area || b.dataset.area === curArea); b.classList.toggle('bg-brand/15', on); b.classList.toggle('text-brand', on); b.classList.toggle('text-gray-300', !on); });
+  $$('.bnav').forEach(b => { const on = b.dataset.nav === navKey; b.classList.toggle('text-brand', on); b.classList.toggle('text-gray-400', !on); });
+  VIEWS.forEach(v => $('#view-' + v).classList.toggle('hidden', v !== view));
+  const el = $('#view-' + view);
+  ({ hoje: vHoje, trilhas: vTrilhas, trilha: vTrilha, revisar: vRevisar, desempenho: vDesemp, gerenciar: vGerenciar, ajustes: vAjustes })[view](el);
+  syncLine(); icons();
+}
+
+const FRASES = ['Uma lição por vez. A prova é feita de detalhes.', 'Súmula lida é súmula meio aprendida. Treine.', 'Cinco minutos agora valem uma questão a mais na objetiva.', 'O examinador troca uma palavra. Você vai perceber.', 'Constância ganha de maratona.'];
+function card(inner, extra = '') { return `<div class="p-5 rounded-2xl bg-surface border border-borderSubtle ${extra}">${inner}</div>`; }
+function emptyAcervo() {
+  return card(`<div class="text-center space-y-3 py-4"><div class="w-12 h-12 rounded-full bg-brand/15 text-brand mx-auto flex items-center justify-center"><i data-lucide="book-plus" class="w-6 h-6"></i></div>
+  <h3 class="font-semibold text-white">Seu acervo está vazio</h3><p class="text-sm text-gray-400">Crie uma matéria ou lei e cadastre questões, importe um arquivo JSON ou conecte o Google Drive (em Ajustes) para trazer o que você já tem.</p>
+  <button data-nav="gerenciar" class="px-4 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold">Ir para Minhas questões</button></div>`);
+}
+
+function vHoje(el) {
+  const g = S.geral, nHoje = g.hoje && g.hoje.data === dia() ? g.hoje.n : 0, meta = g.meta || 5;
+  const ult = S.licoes[g.ultimaLicao]; const tid = ult ? ult.trilhaId : (trilhasL()[0] || {}).id;
+  const prox = tid ? proximaDaTrilha(tid) : null; const tr = tid ? S.trilhas[tid] : null; const pr = tid ? progTrilha(tid) : null;
+  const nRev = revDue().length; const frase = FRASES[new Date().getDate() % FRASES.length];
+  const outras = trilhasL().filter(t => t.id !== tid).slice(0, 4);
+  el.innerHTML = `
+  <div class="p-5 rounded-2xl bg-gradient-to-br from-brand/20 to-surface border border-brand/30 flex items-center gap-4">
+    <div class="w-14 h-14 shrink-0 rounded-2xl bg-brand/20 text-brand flex items-center justify-center"><i data-lucide="scale" class="w-7 h-7"></i></div>
+    <div class="flex-1 min-w-0 space-y-2"><p class="font-semibold text-white">${esc(frase)}</p>
+      <div class="text-xs text-gray-300">Meta de hoje: ${nHoje} de ${meta} lições</div>
+      <div class="h-2 rounded-full bg-bg/60 overflow-hidden"><div class="h-full bg-brand rounded-full" style="width:${Math.min(100, nHoje/meta*100)}%"></div></div></div>
+  </div>
+  ${!trilhasL().length ? emptyAcervo() : prox ? `
+  <div class="p-5 rounded-2xl bg-surface border-2 border-brand/60 space-y-4">
+    <p class="text-xs font-semibold text-brand">${ult ? 'Continuar de onde parou' : 'Comece por aqui'}</p>
+    <div><h2 class="text-lg font-bold text-white">${esc(tr.nome)}</h2><p class="text-sm text-gray-400">${pr.feitas} de ${pr.total} lições concluídas · próxima: ${esc(prox.titulo)}</p></div>
+    <button data-act="abrirLicao" data-id="${esc(prox.id)}" class="w-full py-3.5 rounded-2xl bg-brand hover:bg-brandHover text-white font-bold">Continuar</button>
+  </div>` : card(`<p class="text-sm text-gray-400">Suas trilhas ainda não têm questões. Cadastre algumas em Minhas questões.</p>`)}
+  <button data-nav="revisar" class="w-full text-left p-5 rounded-2xl bg-surface border border-borderSubtle hover:bg-surfaceHover flex items-center gap-4">
+    <span class="w-10 h-10 rounded-xl ${nRev ? 'bg-rose-500/15 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'} flex items-center justify-center"><i data-lucide="${nRev ? 'rotate-ccw' : 'check-check'}" class="w-5 h-5"></i></span>
+    <span class="flex-1"><span class="block font-semibold text-white">${nRev ? `${nRev} ${nRev === 1 ? 'item' : 'itens'} para revisar` : 'Tudo em dia na revisão'}</span><span class="block text-sm text-gray-400">${nRev ? 'Questões que você errou voltam aqui em intervalos crescentes.' : 'Quando errar algo, ele aparece aqui para revisão.'}</span></span>
+    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-500"></i></button>
+  ${outras.length ? `<div class="flex items-center justify-between pt-2"><h3 class="text-sm font-semibold text-gray-300">Outras trilhas</h3><button data-nav="trilhas" class="text-xs text-brand hover:underline">Ver todas</button></div>
+  <div class="grid sm:grid-cols-2 gap-3">${outras.map(trilhaCard).join('')}</div>` : ''}`;
+}
+function trilhaCard(t) {
+  const p = progTrilha(t.id); const nq = licoesDe(t.id).reduce((s, l) => s + questoesDe(l.id).length, 0);
+  return `<button data-act="abrirTrilha" data-id="${esc(t.id)}" class="text-left p-4 rounded-2xl bg-surface border border-borderSubtle hover:bg-surfaceHover flex items-center gap-3">
+    <span class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center" style="background:${esc(t.cor || CORES[0])}22;color:${esc(t.cor || CORES[0])}"><i data-lucide="book-open" class="w-5 h-5"></i></span>
+    <span class="flex-1 min-w-0"><span class="block font-semibold text-white truncate">${esc(t.nome)}</span><span class="block text-xs text-gray-400">${p.feitas} de ${p.total} lições · ${nq} questões</span>
+    <span class="block h-1.5 mt-2 rounded-full bg-bg overflow-hidden"><span class="block h-full rounded-full" style="width:${p.total ? p.feitas/p.total*100 : 0}%;background:${esc(t.cor || CORES[0])}"></span></span></span>
+    <i data-lucide="chevron-right" class="w-4 h-4 text-gray-500"></i></button>`;
+}
+let busca = '', areaSel = 'juris';
+function vTrilhas(el) {
+  const tsA = trilhasArea(areaSel); const ts = tsA.filter(t => !busca || norm(t.nome).includes(norm(busca)));
+  const lei = areaSel === 'lei';
+  el.innerHTML = `<div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-surface border border-borderSubtle">${['juris', 'lei'].map(ar => `<button data-act="area" data-k="${ar}" class="py-2.5 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 ${ar === areaSel ? 'bg-brand/15 text-brand' : 'text-gray-400 hover:text-white'}"><i data-lucide="${AREAS[ar].ic}" class="w-4 h-4"></i>${AREAS[ar].nome}<span class="text-[11px] opacity-70">${trilhasArea(ar).length}</span></button>`).join('')}</div>
+  <div class="flex items-center justify-between gap-3"><h2 class="text-xl font-bold text-white">${lei ? 'Lei Seca' : 'Jurisprudência'}</h2><button data-act="novaTrilha" data-area="${areaSel}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand/15 border border-brand/40 text-xs font-semibold text-brand"><i data-lucide="plus" class="w-4 h-4"></i>${lei ? 'Nova lei' : 'Nova matéria'}</button></div>
+  <div class="relative"><i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i><input id="buscaTrilha" value="${esc(busca)}" placeholder="${lei ? 'Pesquisar leis…' : 'Pesquisar matérias…'}" class="w-full pl-10 pr-4 py-3 rounded-2xl bg-surface border border-borderSubtle text-gray-100 placeholder-gray-500 focus:outline-none focus:border-brand"></div>
+  ${!tsA.length ? card(`<div class="text-center space-y-3 py-4"><div class="w-12 h-12 rounded-full bg-brand/15 text-brand mx-auto flex items-center justify-center"><i data-lucide="${AREAS[areaSel].ic}" class="w-6 h-6"></i></div>
+      <p class="text-sm text-gray-400">${lei ? 'Nenhuma lei ainda. Crie uma (ex.: CF/88, Código Penal, Lei 8.429/1992) e divida em lições por título ou capítulo.' : 'Nenhuma matéria ainda. Crie uma (ex.: Direito Penal).'}</p>
+      <button data-act="novaTrilha" data-area="${areaSel}" class="px-4 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold">${lei ? 'Criar lei' : 'Criar matéria'}</button></div>`)
+    : `<div class="grid sm:grid-cols-2 gap-3">${ts.map(trilhaCard).join('') || '<p class="text-sm text-gray-400">Nada com esse nome.</p>'}</div>`}`;
+  const inp = $('#buscaTrilha'); inp.oninput = () => { busca = inp.value; const pos = inp.selectionStart; vTrilhas(el); icons(); const n = $('#buscaTrilha'); n.focus(); n.setSelectionRange(pos, pos); };
+}
+function vTrilha(el) {
+  const t = S.trilhas[trilhaAberta]; if (!t) { go('trilhas'); return; }
+  const p = progTrilha(t.id); const secs = secoes(t.id); const nq = licoesDe(t.id).reduce((s, l) => s + questoesDe(l.id).length, 0);
+  el.innerHTML = `<div class="flex items-start gap-3"><button data-nav="trilhas" data-area="${areaDe(t.id)}" class="p-2 -ml-2 rounded-lg text-gray-400 hover:text-white hover:bg-surfaceHover" aria-label="Voltar"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+    <div class="flex-1"><h2 class="text-xl sm:text-2xl font-bold text-white">${esc(t.nome)}</h2><p class="text-sm text-gray-400">${p.feitas} de ${p.total} lições concluídas · ${nq} questões</p>${t.descricao ? `<p class="text-sm text-gray-300 mt-1">${esc(t.descricao)}</p>` : ''}</div></div>
+  <div class="grid grid-cols-2 gap-3">
+    <button data-act="praticar" data-id="${esc(t.id)}" ${nq ? '' : 'disabled'} class="py-3 rounded-2xl bg-surface border border-borderSubtle hover:bg-surfaceHover font-semibold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-40"><i data-lucide="shuffle" class="w-4 h-4"></i>Praticar 10 aleatórias</button>
+    <button data-act="gerTrilha" data-id="${esc(t.id)}" class="py-3 rounded-2xl bg-surface border border-borderSubtle hover:bg-surfaceHover font-semibold text-sm inline-flex items-center justify-center gap-2"><i data-lucide="folder-pen" class="w-4 h-4"></i>Editar questões</button>
+  </div>
+  ${isLei(t.id) ? `<button data-act="novaLicao" data-id="${esc(t.id)}" class="w-full py-3 rounded-2xl border border-dashed border-borderSubtle text-sm text-gray-400 hover:text-white hover:bg-surfaceHover inline-flex items-center justify-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>Nova lição (novo título ou capítulo)</button>` : ''}
+  ${S.geral.desbloqueio ? `<p class="text-xs text-gray-500">Cada ${isLei(t.id) ? 'título' : 'submenu'} é independente. Dentro dele, faça 70% ou mais numa lição para liberar a próxima (dá para desligar em Ajustes).</p>` : ''}
+  ${!licoesDe(t.id).length ? card(`<p class="text-sm text-gray-400">Esta trilha ainda não tem lições. <button data-act="gerTrilha" data-id="${esc(t.id)}" class="text-brand hover:underline">Criar a primeira</button>.</p>`) : ''}
+  <div class="space-y-3">${blocos(t.id).map(sx => { const ls = sx.ls; const aberto = isOpen(t.id, sx.k);
+    const feitas = ls.filter(l => concluida(l.id)).length; const nqs = ls.reduce((a, l) => a + questoesDe(l.id).length, 0);
+    return `<div class="rounded-2xl bg-surface border border-borderSubtle overflow-hidden">
+      <button data-act="tgSec" data-id="${esc(t.id)}" data-k="${esc(sx.k)}" aria-expanded="${aberto}" class="w-full flex items-center gap-3 px-4 py-4 text-left hover:bg-surfaceHover">
+        <span class="w-10 h-10 shrink-0 rounded-xl bg-brand/15 text-brand flex items-center justify-center"><i data-lucide="${sx.ic}" class="w-5 h-5"></i></span>
+        <span class="flex-1 min-w-0"><span class="block font-semibold text-white">${esc(sx.nome)}</span><span class="block text-xs text-gray-400">${ls.length ? `${feitas} de ${ls.length} ${ls.length === 1 ? 'lição concluída' : 'lições concluídas'} · ${nqs} ${nqs === 1 ? 'questão' : 'questões'}` : 'Nenhuma lição ainda'}</span>
+        ${ls.length ? `<span class="block h-1.5 mt-2 rounded-full bg-bg overflow-hidden"><span class="block h-full rounded-full bg-emerald-500" style="width:${feitas / ls.length * 100}%"></span></span>` : ''}</span>
+        <i data-lucide="chevron-down" class="w-5 h-5 text-gray-400 transition-transform ${aberto ? 'rotate-180' : ''}"></i></button>
+      ${aberto ? `<div class="border-t border-borderSubtle p-3 space-y-2">
+        ${ls.length ? ls.map((l, i) => { const ok = concluida(l.id), lib = liberada(l), b = melhor(l.id), nq = questoesDe(l.id).length;
+          const ic = ok ? 'check' : lib ? 'play' : 'lock';
+          const cls = ok ? 'bg-emerald-500 text-white' : lib ? 'bg-brand text-white' : 'bg-surfaceHover text-gray-500';
+          return `<button data-act="abrirLicao" data-id="${esc(l.id)}" ${lib && nq ? '' : 'disabled'} class="w-full text-left p-3.5 rounded-2xl bg-bg/60 border ${lib && !ok ? 'border-brand/50' : 'border-borderSubtle'} hover:bg-surfaceHover disabled:hover:bg-bg/60 disabled:opacity-60 flex items-center gap-3">
+            <span class="w-10 h-10 shrink-0 rounded-full ${cls} flex items-center justify-center"><i data-lucide="${ic}" class="w-5 h-5"></i></span>
+            <span class="flex-1 min-w-0"><span class="block font-semibold text-white">Lição ${i+1} · ${esc(l.titulo)}</span><span class="block text-xs text-gray-400 truncate">${esc(l.subtitulo || '')}${l.subtitulo ? ' · ' : ''}${nq} ${nq === 1 ? 'questão' : 'questões'}</span></span>
+            ${b != null ? `<span class="text-sm font-bold ${b >= 70 ? 'text-emerald-400' : 'text-amber-300'}">${b}%</span>` : ''}</button>`; }).join('')
+          : `<p class="px-1 py-2 text-sm text-gray-400">Nada aqui ainda.</p>`}
+        <div class="flex flex-wrap gap-2 pt-1">
+          ${nqs ? `<button data-act="praticarSec" data-id="${esc(t.id)}" data-k="${esc(sx.k)}" class="px-3 py-2 rounded-xl bg-surfaceHover text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="shuffle" class="w-3.5 h-3.5"></i>Praticar 10 de ${esc(sx.nome)}</button>` : ''}
+          <button data-act="novaLicaoSec" data-id="${esc(t.id)}" data-k="${esc(sx.k)}" class="px-3 py-2 rounded-xl bg-surfaceHover text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Nova lição</button>
+        </div></div>` : ''}</div>`; }).join('')}</div>`;
+}
+function vRevisar(el) {
+  const due = revDue(); const ag = Object.values(S.revisao).filter(r => S.questoes[r.id] && (r.due || 0) > Date.now());
+  el.innerHTML = `<h2 class="text-xl font-bold text-white">Revisar</h2>
+  ${due.length ? `<div class="p-5 rounded-2xl bg-surface border-2 border-rose-500/40 space-y-3"><p class="font-semibold text-white">${due.length} ${due.length === 1 ? 'questão' : 'questões'} para revisar agora</p>
+    <p class="text-sm text-gray-400">Acertou, ela volta em 1 dia, depois em 3. No terceiro acerto seguido, sai da revisão. Errou, volta para hoje.</p>
+    <button data-act="iniciarRevisao" class="w-full py-3.5 rounded-2xl bg-brand hover:bg-brandHover text-white font-bold">Revisar ${Math.min(15, due.length)} agora</button></div>`
+  : card(`<div class="text-center py-6 space-y-2"><div class="w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-300 mx-auto flex items-center justify-center"><i data-lucide="check-check" class="w-6 h-6"></i></div><p class="font-semibold text-white">Tudo em dia</p><p class="text-sm text-gray-400">As questões que você errar nas lições aparecem aqui.</p></div>`)}
+  ${ag.length ? `<h3 class="text-sm font-semibold text-gray-300 pt-2">Agendadas</h3><div class="rounded-2xl bg-surface border border-borderSubtle divide-y divide-borderSubtle">
+    ${ag.sort((a,b) => a.due - b.due).slice(0, 30).map(r => { const q = S.questoes[r.id]; const d = new Date(r.due);
+      return `<div class="px-4 py-3 flex items-center gap-3 text-sm"><span class="flex-1 min-w-0 truncate text-gray-200">${esc(q.ref || TIPOS[q.tipo])} · ${esc(resumoQ(q))}</span><span class="text-xs text-gray-400 whitespace-nowrap">${pad(d.getDate())}/${pad(d.getMonth()+1)}</span></div>`; }).join('')}</div>` : ''}`;
+}
+function vDesemp(el) {
+  const hs = S.historico; const tot = Object.values(hs).reduce((a, h) => ({ r: a.r + (h.resp || 0), a: a.a + (h.acertos || 0) }), { r: 0, a: 0 });
+  const pct = tot.r ? Math.round(tot.a / tot.r * 100) : 0;
+  const dias = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); dias.push(dia(d)); }
+  const maxR = Math.max(1, ...dias.map(d => (hs[d] || {}).resp || 0));
+  const porT = {}; Object.values(hs).forEach(h => Object.entries(h.trilhas || {}).forEach(([tid, v]) => { porT[tid] = porT[tid] || { r: 0, a: 0 }; porT[tid].r += v.r || 0; porT[tid].a += v.a || 0; }));
+  const kpi = (v, l, c) => `<div class="p-4 rounded-2xl bg-surface border border-borderSubtle"><div class="text-2xl sm:text-3xl font-bold ${c}">${v}</div><div class="text-xs sm:text-sm text-gray-400 mt-1">${l}</div></div>`;
+  el.innerHTML = `<h2 class="text-xl font-bold text-white">Desempenho</h2>
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${kpi(tot.r, 'Questões respondidas', 'text-white')}${kpi(tot.a, 'Acertos', 'text-emerald-400')}${kpi(pct + '%', 'Aproveitamento', 'text-sky-300')}${kpi(S.geral.streak, 'Dias de sequência', 'text-amber-300')}</div>
+  ${card(`<div class="flex items-center justify-between mb-4"><h3 class="font-semibold text-white">Últimos 14 dias</h3><span class="text-xs text-gray-400"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-brand mr-1"></span>acertos <span class="inline-block w-2.5 h-2.5 rounded-sm bg-[#2a303c] ml-2 mr-1"></span>respondidas</span></div>
+    <div class="flex items-end gap-1 sm:gap-2 h-44">${dias.map(d => { const h = hs[d] || {}; const r = h.resp || 0, a = h.acertos || 0;
+      return `<div class="flex-1 h-full flex flex-col justify-end items-center gap-1" title="${d.slice(8)}/${d.slice(5,7)}: ${a} de ${r}"><div class="w-full max-w-[28px] rounded-md bg-[#2a303c] relative" style="height:${r/maxR*100}%"><div class="absolute bottom-0 left-0 right-0 rounded-md bg-brand" style="height:${r ? a/r*100 : 0}%"></div></div><span class="text-[10px] text-gray-500">${d.slice(8)}</span></div>`; }).join('')}</div>`)}
+  ${card(`<h3 class="font-semibold text-white mb-3">Aproveitamento por trilha</h3>${Object.keys(porT).length ? Object.entries(porT).map(([tid, v]) => { const p = v.r ? Math.round(v.a / v.r * 100) : 0; const t = S.trilhas[tid];
+      return `<div class="py-2"><div class="flex justify-between text-sm"><span class="text-gray-200 truncate">${esc(t ? t.nome : 'Trilha removida')}</span><span class="text-gray-400 whitespace-nowrap">${v.a}/${v.r} · <b class="${p >= 70 ? 'text-emerald-400' : 'text-amber-300'}">${p}%</b></span></div><div class="h-2 mt-1.5 rounded-full bg-bg overflow-hidden"><div class="h-full rounded-full ${p >= 70 ? 'bg-emerald-500' : 'bg-amber-400'}" style="width:${p}%"></div></div></div>`; }).join('') : '<p class="text-sm text-gray-400">Faça uma lição para ver seu aproveitamento aqui.</p>'}`)}`;
+}
+
+/* ---------- Minhas questões ---------- */
+function resumoQ(q) { const t = q.tipo === 'multipla' || q.tipo === 'ce' ? q.enunciado : q.texto; return String(t || '').slice(0, 140); }
+const areaFechada = {};
+function trilhaSide(t) {
+  const lei = isLei(t.id); const kT = 'T:' + t.id; const abT = abertas[kT] || (!fechadas[kT] && licoesDe(t.id).some(l => l.id === gSel.lic));
+  return `<div class="pt-1"><div class="flex items-center gap-1 pl-2 pr-1"><button data-act="tgTrilhaG" data-id="${esc(t.id)}" aria-expanded="${abT}" class="flex-1 min-w-0 flex items-center gap-2 py-1.5 px-1 rounded-lg text-left hover:bg-surfaceHover"><i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0 text-gray-500 transition-transform ${abT ? 'rotate-90' : ''}"></i><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${esc(t.cor || CORES[0])}"></span><span class="flex-1 text-sm font-semibold text-white truncate">${esc(t.nome)}</span><span class="text-[11px] text-gray-500">${licoesDe(t.id).reduce((a, l) => a + questoesDe(l.id).length, 0)}</span></button>
+    <button data-act="editTrilha" data-id="${esc(t.id)}" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-surfaceHover" aria-label="Editar"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+    ${lei ? `<button data-act="novaLicao" data-id="${esc(t.id)}" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-surfaceHover" aria-label="Nova lição"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>` : ''}</div>
+    ${!abT ? '' : blocos(t.id).map(sx => { const ls = sx.ls; const kk = t.id + ':' + sx.k; const aberto = isOpen(t.id, sx.k) || ls.some(l => l.id === gSel.lic && !fechadas[kk]);
+      return `<div><div class="flex items-center gap-1 pl-5 pr-1"><button data-act="tgSecG" data-id="${esc(t.id)}" data-k="${esc(sx.k)}" aria-expanded="${aberto}" class="flex-1 min-w-0 flex items-center gap-2 py-2 px-1 rounded-lg text-left text-[13px] font-medium text-gray-300 hover:text-white">
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0 text-gray-500 transition-transform ${aberto ? 'rotate-90' : ''}"></i><i data-lucide="${sx.ic}" class="w-3.5 h-3.5 shrink-0 text-brand"></i><span class="flex-1 truncate">${esc(sx.nome)}</span><span class="text-[11px] text-gray-500">${ls.length}</span></button>
+        <button data-act="novaLicaoSec" data-id="${esc(t.id)}" data-k="${esc(sx.k)}" class="p-1.5 rounded-lg text-gray-500 hover:text-white hover:bg-surfaceHover" aria-label="Nova lição em ${esc(sx.nome)}"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button></div>
+        ${aberto ? (ls.map(l => `<button data-act="selLicao" data-id="${esc(l.id)}" class="w-full text-left pl-12 pr-2 py-2 rounded-xl text-sm ${l.id === gSel.lic ? 'bg-brand/15 text-brand' : 'text-gray-300 hover:bg-surfaceHover'} flex items-center gap-2"><span class="flex-1 truncate">${esc(l.titulo)}</span><span class="text-[11px] text-gray-500">${questoesDe(l.id).length}</span></button>`).join('') || `<p class="pl-12 py-1 text-xs text-gray-500">Sem lições</p>`) : ''}</div>`; }).join('')}
+    ${abT && lei && !licoesDe(t.id).length ? `<p class="pl-6 py-1 text-xs text-gray-500">Sem lições. Use o + para criar a primeira.</p>` : ''}</div>`;
+}
+function vGerenciar(el) {
+  const ts = trilhasL(); if (gSel.lic && !S.licoes[gSel.lic]) gSel.lic = null;
+  if (!gSel.lic) { const first = ts.map(t => licoesDe(t.id)[0]).find(Boolean); gSel.lic = first ? first.id : null; }
+  const L = S.licoes[gSel.lic]; const qs = L ? questoesDe(L.id) : [];
+  el.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="text-xl font-bold text-white">Minhas questões</h2>
+    <div class="flex flex-wrap gap-2">
+      <button data-act="importar" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface border border-borderSubtle text-xs font-medium hover:bg-surfaceHover"><i data-lucide="upload" class="w-4 h-4"></i>Importar</button>
+      <button data-act="novaTrilha" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface border border-borderSubtle text-xs font-medium hover:bg-surfaceHover"><i data-lucide="plus" class="w-4 h-4"></i>Matéria ou lei</button>
+    </div></div>
+  <div class="grid md:grid-cols-[310px_minmax(0,1fr)] gap-4">
+    <div class="rounded-2xl bg-surface border border-borderSubtle p-2 space-y-1 self-start">
+      ${['juris', 'lei'].map(ar => { const tsA = trilhasArea(ar); const abA = !areaFechada[ar];
+        return `<div class="${ar === 'lei' ? 'pt-2 mt-1 border-t border-borderSubtle' : ''}"><div class="flex items-center gap-1 px-2 py-2"><button data-act="tgArea" data-k="${ar}" aria-expanded="${abA}" class="flex-1 min-w-0 flex items-center gap-2 text-left text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white">
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform ${abA ? 'rotate-90' : ''}"></i><i data-lucide="${AREAS[ar].ic}" class="w-4 h-4 text-brand"></i><span class="flex-1">${AREAS[ar].nome}</span><span class="text-[11px] font-medium">${tsA.length}</span></button>
+          <button data-act="novaTrilha" data-area="${ar}" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-surfaceHover" aria-label="${ar === 'lei' ? 'Nova lei' : 'Nova matéria'}"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button></div>
+          ${abA ? (tsA.map(trilhaSide).join('') || `<p class="px-3 pb-2 text-xs text-gray-500">${ar === 'lei' ? 'Nenhuma lei ainda.' : 'Nenhuma matéria ainda.'}</p>`) : ''}</div>`; }).join('')}
+    </div>
+    <div class="space-y-3">
+      ${L ? `<div class="p-4 rounded-2xl bg-surface border border-borderSubtle flex flex-wrap items-center gap-3"><div class="flex-1 min-w-0"><p class="text-xs text-gray-400">${AREAS[areaDe(L.trilhaId)].nome} › ${esc((S.trilhas[L.trilhaId] || {}).nome || '')} › ${esc(secNome(L))}</p><h3 class="font-bold text-white">${esc(L.titulo)}</h3>${L.subtitulo ? `<p class="text-xs text-gray-400">${esc(L.subtitulo)}</p>` : ''}</div>
+        <button data-act="editLicao" data-id="${esc(L.id)}" class="px-3 py-2 rounded-xl bg-surfaceHover text-xs font-medium hover:text-white">Editar lição</button>
+        <button data-act="testarLicao" data-id="${esc(L.id)}" ${qs.length ? '' : 'disabled'} class="px-3 py-2 rounded-xl bg-surfaceHover text-xs font-medium hover:text-white disabled:opacity-40">Testar</button>
+        <button data-act="novaQ" class="px-3 py-2 rounded-xl bg-brand text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i>Nova questão</button></div>
+        ${qs.length ? `<div class="rounded-2xl bg-surface border border-borderSubtle divide-y divide-borderSubtle">${qs.map((q, i) => `<div class="p-4 flex items-start gap-3">
+          <span class="text-xs text-gray-500 pt-0.5 w-5">${i+1}</span>
+          <div class="flex-1 min-w-0 space-y-1"><div class="flex flex-wrap gap-1.5"><span class="text-[11px] px-2 py-0.5 rounded-md bg-brand/15 text-brand">${esc(TIPOS[q.tipo] || q.tipo)}</span>${q.ref ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-surfaceHover text-gray-300">${esc(q.ref)}${q.tribunal ? ' · ' + esc(q.tribunal) : ''}</span>` : ''}</div>
+            <p class="text-sm text-gray-200 leading-snug">${esc(resumoQ(q))}</p></div>
+          <div class="flex gap-1"><button data-act="testarQ" data-id="${esc(q.id)}" class="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-surfaceHover" aria-label="Testar"><i data-lucide="play" class="w-4 h-4"></i></button>
+          <button data-act="editQ" data-id="${esc(q.id)}" class="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-surfaceHover" aria-label="Editar"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+          <button data-act="delQ" data-id="${esc(q.id)}" class="p-2 rounded-lg text-gray-400 hover:text-rose-400 hover:bg-surfaceHover" aria-label="Apagar"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`).join('')}</div>`
+        : card(`<p class="text-sm text-gray-400">Nenhuma questão nesta lição ainda.</p>`)}`
+      : card(`<p class="text-sm text-gray-400">${ts.length ? 'Crie uma lição com o botão + ao lado do nome da trilha.' : 'Comece criando uma trilha.'}</p>`)}
+    </div></div>`;
+}
+function vAjustes(el) {
+  const g = S.geral;
+  el.innerHTML = `<h2 class="text-xl font-bold text-white">Ajustes e backup</h2>
+  ${card(`<div class="space-y-5">
+    <div><label class="block text-sm font-semibold text-white mb-2">Meta diária (lições)</label><div class="flex flex-wrap gap-2">${[1,2,3,4,5,6,7,8,10].map(n => `<button data-act="meta" data-n="${n}" class="w-11 h-11 rounded-xl border ${g.meta === n ? 'bg-brand border-brand text-white' : 'border-borderSubtle text-gray-300 hover:bg-surfaceHover'} font-semibold">${n}</button>`).join('')}</div></div>
+    <label class="flex items-start gap-3 cursor-pointer"><input type="checkbox" data-act="tgDesb" ${g.desbloqueio ? 'checked' : ''} class="mt-1 w-5 h-5 accent-[#2d9cdb]"><span><span class="block text-sm font-semibold text-white">Liberar lições em sequência</span><span class="block text-xs text-gray-400">Exige 70% na lição anterior da mesma seção.</span></span></label>
+    <label class="flex items-start gap-3 cursor-pointer"><input type="checkbox" data-act="tgVoz" ${g.voz ? 'checked' : ''} class="mt-1 w-5 h-5 accent-[#2d9cdb]"><span><span class="block text-sm font-semibold text-white">Botão de leitura em voz alta</span><span class="block text-xs text-gray-400">Usa a voz em português do seu navegador.</span></span></label>
+  </div>`)}
+  ${card(`<div class="space-y-3"><h3 class="font-semibold text-white">Backup</h3><p class="text-sm text-gray-400">O backup é um arquivo com tudo (questões e progresso). Bom para guardar uma cópia extra ou levar para outro lugar.</p>
+    <div class="flex flex-wrap gap-2"><button data-act="exportar" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold"><i data-lucide="download" class="w-4 h-4"></i>Exportar backup (JSON)</button>
+    <button data-act="importar" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surfaceHover text-sm font-medium"><i data-lucide="upload" class="w-4 h-4"></i>Importar</button></div></div>`)}
+  ${card(`<div class="space-y-3"><div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-brand/15 text-brand flex items-center justify-center"><i data-lucide="cloud" class="w-5 h-5"></i></span><div class="flex-1"><h3 class="font-semibold text-white">Google Drive</h3>
+    <p class="text-sm text-gray-400">${SY.conectado ? `Conectado${SY.email ? ' como <b class="text-gray-200">' + esc(SY.email) + '</b>' : ''}. Tudo fica no arquivo <b class="text-gray-200">${ARQ}</b> do seu Drive e sincroniza entre PC e celular.` : 'Não conectado: os dados ficam só neste aparelho.'}</p></div></div>
+    ${SY.conectado ? `<p class="text-xs text-gray-500">${SY.ultimo ? 'Última sincronização: ' + new Date(SY.ultimo).toLocaleString('pt-BR') : 'Ainda não sincronizou.'}</p>` : ''}
+    <div class="flex flex-wrap gap-2">${SY.conectado ? `<button data-act="driveSync" class="px-4 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold inline-flex items-center gap-1.5"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Sincronizar agora</button><button data-act="driveSair" class="px-4 py-2.5 rounded-xl bg-surfaceHover text-sm font-medium">Desconectar</button>` : `<button data-act="driveConectar" class="px-4 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold inline-flex items-center gap-1.5"><i data-lucide="log-in" class="w-4 h-4"></i>Conectar Google Drive</button>`}</div></div>`)}
+  <div id="installCard" class="${INSTALL_EVT || isIOS() ? '' : 'hidden'}">${card(`<div class="flex flex-wrap items-center gap-3"><div class="flex-1"><h3 class="font-semibold text-white">Instalar o app</h3><p class="text-sm text-gray-400">${isIOS() ? 'No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".' : 'Ganha ícone próprio e abre em janela sozinha, até sem internet.'}</p></div>${isIOS() ? '' : `<button data-act="instalar" class="px-4 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold">Instalar</button>`}</div>`)}</div>
+  ${card(`<div class="flex flex-wrap items-center gap-3"><div class="flex-1"><h3 class="font-semibold text-white">Zerar progresso</h3><p class="text-sm text-gray-400">Apaga histórico, revisão, XP e notas das lições. Suas questões ficam.</p></div><button data-act="zerar" class="px-4 py-2.5 rounded-xl border border-rose-500/40 text-rose-300 text-sm font-semibold hover:bg-rose-500/10">Zerar</button></div>`)}`;
+}
+
+/* ============ modais ============ */
+function openModal(html) { $('#modalBox').innerHTML = html; const m = $('#modal'); m.classList.remove('hidden'); m.classList.add('flex'); icons(); const f = $('#modalBox [autofocus]'); if (f) f.focus(); }
+function closeModal() { const m = $('#modal'); m.classList.add('hidden'); m.classList.remove('flex'); $('#modalBox').innerHTML = ''; }
+$('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeModal(); });
+const fld = (id, label, val = '', ph = '', extra = '') => `<div><label for="${id}" class="block text-xs font-medium text-gray-400 mb-1">${label}</label><input id="${id}" value="${esc(val)}" placeholder="${esc(ph)}" ${extra} class="w-full px-3 py-2.5 rounded-xl bg-bg border border-borderSubtle text-gray-100 focus:outline-none focus:border-brand"></div>`;
+const area = (id, label, val = '', ph = '', rows = 3) => `<div><label for="${id}" class="block text-xs font-medium text-gray-400 mb-1">${label}</label><textarea id="${id}" rows="${rows}" placeholder="${esc(ph)}" class="w-full px-3 py-2.5 rounded-xl bg-bg border border-borderSubtle text-gray-100 focus:outline-none focus:border-brand">${esc(val)}</textarea></div>`;
+const head = t => `<div class="flex items-center justify-between"><h3 class="text-lg font-bold text-white">${t}</h3><button data-act="fechar" class="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-surfaceHover" aria-label="Fechar"><i data-lucide="x" class="w-5 h-5"></i></button></div>`;
+const foot = (saveAct, del = '') => `<div class="flex items-center gap-2 pt-1">${del}<span class="flex-1"></span><button data-act="fechar" class="px-4 py-2.5 rounded-xl bg-surfaceHover text-sm font-medium">Cancelar</button><button data-act="${saveAct}" class="px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold">Salvar</button></div>`;
+const val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+
+function modalTrilha(id, area) {
+  const t = S.trilhas[id] || { nome: '', descricao: '', cor: CORES[trilhasL().length % CORES.length], tipo: area || areaSel }; const tp = t.tipo === 'lei' ? 'lei' : 'juris';
+  openModal(`${head(id ? (tp === 'lei' ? 'Editar lei' : 'Editar matéria') : (tp === 'lei' ? 'Nova lei' : 'Nova matéria'))}<input type="hidden" id="mtId" value="${esc(id || '')}">
+  <div><span class="block text-xs font-medium text-gray-400 mb-1">Menu</span><div class="grid grid-cols-2 gap-2">${['juris', 'lei'].map(ar => `<button data-act="mtTipo" data-k="${ar}" class="mtTipoBtn px-3 py-2.5 rounded-xl border text-sm font-semibold inline-flex items-center gap-2 ${ar === tp ? 'bg-brand/15 border-brand text-brand' : 'border-borderSubtle text-gray-300 hover:bg-surfaceHover'}"><i data-lucide="${AREAS[ar].ic}" class="w-4 h-4"></i>${AREAS[ar].nome}</button>`).join('')}</div><input type="hidden" id="mtTipo" value="${tp}">
+  ${id && licoesDe(id).length ? '<p class="text-xs text-gray-500 mt-1">Trocar o menu de uma trilha que já tem lições mantém as lições, mas os submenus/títulos podem precisar de ajuste.</p>' : ''}</div>
+  ${fld('mtNome', 'Nome', t.nome, tp === 'lei' ? 'Ex.: Constituição Federal (CF/88)' : 'Ex.: Direito Penal', 'autofocus')}${fld('mtDesc', 'Descrição (opcional)', t.descricao, tp === 'lei' ? 'Ex.: Texto completo, título a título' : 'Ex.: Súmulas e informativos do STJ')}
+  <div><span class="block text-xs font-medium text-gray-400 mb-1">Cor</span><div class="flex gap-2">${CORES.map(c => `<button data-act="cor" data-c="${c}" class="w-9 h-9 rounded-full border-2 ${c === t.cor ? 'border-white' : 'border-transparent'}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}</div><input type="hidden" id="mtCor" value="${esc(t.cor)}"></div>
+  ${foot('salvarTrilha', id ? `<button data-act="delTrilha" data-id="${esc(id)}" class="px-3 py-2.5 rounded-xl text-rose-300 text-sm hover:bg-rose-500/10">Apagar trilha</button>` : '')}`);
+}
+function secField(tid, cur) {
+  if (isLei(tid)) { const ss = [...new Set(licoesDe(tid).map(l => secLei(l.secao)))]; return fld('mlSecao', 'Título ou capítulo (agrupa as lições)', cur && cur !== 'Geral' ? cur : '', 'Ex.: Título I — Dos Princípios Fundamentais', 'list="secList"') + `<datalist id="secList">${ss.map(x => `<option value="${esc(x)}">`).join('')}</datalist>`; }
+  const sk = secKey(cur || 'sumulas');
+  return `<div><span class="block text-xs font-medium text-gray-400 mb-1">Submenu</span><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${SECS.map(x => `<button data-act="mlSec" data-k="${x.k}" class="mlSecBtn px-3 py-2.5 rounded-xl border text-xs font-semibold text-left inline-flex items-center gap-2 ${x.k === sk ? 'bg-brand/15 border-brand text-brand' : 'border-borderSubtle text-gray-300 hover:bg-surfaceHover'}"><i data-lucide="${x.ic}" class="w-4 h-4"></i>${x.nome}</button>`).join('')}</div><input type="hidden" id="mlSecao" value="${sk}"></div>`;
+}
+function modalLicao(id, tid, sec) {
+  const l = S.licoes[id] || { trilhaId: tid, secao: sec || '', titulo: '', subtitulo: '', ordem: '' };
+  openModal(`${head(id ? 'Editar lição' : 'Nova lição')}<input type="hidden" id="mlId" value="${esc(id || '')}">
+  <div><label for="mlTrilha" class="block text-xs font-medium text-gray-400 mb-1">Trilha</label><select id="mlTrilha" class="w-full px-3 py-2.5 rounded-xl bg-bg border border-borderSubtle">${['juris', 'lei'].map(ar => `<optgroup label="${AREAS[ar].nome}">${trilhasArea(ar).map(t => `<option value="${esc(t.id)}" ${t.id === l.trilhaId ? 'selected' : ''}>${esc(t.nome)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+  <div id="mlSecBox">${secField(l.trilhaId, l.secao)}</div>
+  ${fld('mlTitulo', 'Título da lição', l.titulo, isLei(l.trilhaId) ? 'Ex.: Arts. 1º a 4º' : 'Ex.: Princípio da insignificância', 'autofocus')}${fld('mlSub', 'Subtítulo (opcional)', l.subtitulo, isLei(l.trilhaId) ? 'Ex.: Fundamentos e objetivos da República' : 'Ex.: Súmulas 589, 599 e 606')}
+  ${fld('mlOrdem', 'Ordem (número; menor vem primeiro)', l.ordem, 'Deixe em branco para pôr no fim', 'inputmode="numeric"')}
+  ${foot('salvarLicao', id ? `<button data-act="delLicao" data-id="${esc(id)}" class="px-3 py-2.5 rounded-xl text-rose-300 text-sm hover:bg-rose-500/10">Apagar lição</button>` : '')}`);
+  $('#mlTrilha').onchange = () => { $('#mlSecBox').innerHTML = secField(val('mlTrilha'), ''); icons(); };
+}
+function confirmar(texto, act, id) {
+  openModal(`<div class="flex items-center gap-3 text-rose-400"><i data-lucide="alert-triangle" class="w-5 h-5"></i><h3 class="text-base font-semibold text-white">Confirmar</h3></div><p class="text-sm text-gray-300">${esc(texto)}</p>
+  <div class="flex justify-end gap-2"><button data-act="fechar" class="px-4 py-2 rounded-xl bg-surfaceHover text-sm">Cancelar</button><button data-act="${act}" data-id="${esc(id || '')}" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold">Confirmar</button></div>`);
+}
+
+/* ---------- editor de questão ---------- */
+let qDraft = null;
+function modalQ(q) {
+  qDraft = JSON.parse(JSON.stringify(q || { tipo: 'ce', licaoId: gSel.lic, categoria: S.licoes[gSel.lic] ? catDe(S.licoes[gSel.lic]) : 'sumula', tribunal: 'STJ', ref: '', certo: true, alternativas: ['', '', '', ''], correta: 0, erradas: [] }));
+  if (!qDraft.alternativas || !qDraft.alternativas.length) qDraft.alternativas = ['', '', '', ''];
+  const d = qDraft; const tab = t => `<button data-act="qTipo" data-t="${t}" class="qtab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border ${d.tipo === t ? 'bg-brand border-brand text-white' : 'border-borderSubtle text-gray-300 hover:bg-surfaceHover'}">${TIPOS[t].replace('Toque na(s) palavra(s) errada(s)', 'Palavra errada').replace('Escolha a alternativa', 'Alternativas').replace('Complete a frase', 'Completar')}</button>`;
+  openModal(`${head(q && q.id ? 'Editar questão' : 'Nova questão')}
+  <div class="flex flex-wrap gap-2">${['ce','multipla','lacuna','palavra'].map(tab).join('')}</div>
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <div><label for="qCat" class="block text-xs font-medium text-gray-400 mb-1">Categoria</label><select id="qCat" class="w-full px-3 py-2.5 rounded-xl bg-bg border border-borderSubtle">${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${d.categoria === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    ${fld('qTrib', 'Tribunal / diploma', d.tribunal, 'STJ, STF, CP, CDC…')}${fld('qRef', 'Referência', d.ref, 'Súmula 599, Tema 1194, Info 812…')}
+  </div>
+  <div id="qTipoBox"></div>
+  ${area('qExpl', 'Explicação curta (aparece na correção)', d.explicacao, 'Ex.: A banca trocou "ainda que" por "salvo quando".', 2)}
+  ${area('qFund', 'Fundamento: texto oficial (súmula, tese, ementa, artigo)', d.fundamento, 'Cole o texto oficial', 3)}
+  <div class="grid sm:grid-cols-2 gap-3">${fld('qDest', 'Trecho-chave do fundamento (grifo verde)', d.destaque, 'Ex.: ainda que decorrentes')}${fld('qFonte', 'Link da fonte (https://…)', d.fonte, 'https://')}</div>
+  <div class="flex items-center gap-2 pt-1"><span class="flex-1"></span><button data-act="fechar" class="px-4 py-2.5 rounded-xl bg-surfaceHover text-sm font-medium">Cancelar</button><button data-act="salvarQ" class="px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold">Salvar questão</button></div>`);
+  renderTipoBox();
+}
+function syncDraft() {
+  const d = qDraft; if (!d) return;
+  const g = id => document.getElementById(id);
+  if (g('qEnun')) d.enunciado = g('qEnun').value;
+  if (g('qTrecho')) d.trecho = g('qTrecho').value;
+  if (g('qTexto')) d.texto = g('qTexto').value;
+  if (g('qResp')) d.resposta = g('qResp').value;
+  if (g('qAceitas')) d.aceitas = g('qAceitas').value.split(';').map(s => s.trim()).filter(Boolean);
+  if (g('qOpcoes')) d.opcoes = g('qOpcoes').value.split(';').map(s => s.trim()).filter(Boolean);
+  if (g('qCorretas')) d.corretas = g('qCorretas').value.split(';').map(s => s.trim()).filter(Boolean);
+  $$('.qAlt').forEach((e, i) => d.alternativas[i] = e.value);
+}
+function renderTipoBox() {
+  const d = qDraft, box = $('#qTipoBox'); if (!box) return;
+  $$('.qtab').forEach(b => { const on = b.dataset.t === d.tipo; b.classList.toggle('bg-brand', on); b.classList.toggle('border-brand', on); b.classList.toggle('text-white', on); b.classList.toggle('text-gray-300', !on); b.classList.toggle('border-borderSubtle', !on); });
+  if (d.tipo === 'ce') box.innerHTML = `<div class="space-y-3">${area('qEnun', 'Assertiva', d.enunciado, 'Digite a assertiva a ser julgada', 3)}
+    <div class="grid sm:grid-cols-2 gap-3"><div><span class="block text-xs font-medium text-gray-400 mb-1">Gabarito</span><div class="grid grid-cols-2 gap-2"><button data-act="qCerto" data-v="1" class="py-2.5 rounded-xl border font-semibold text-sm ${d.certo ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'border-borderSubtle text-gray-300'}">Certo</button><button data-act="qCerto" data-v="0" class="py-2.5 rounded-xl border font-semibold text-sm ${!d.certo ? 'bg-rose-500/20 border-rose-500 text-rose-300' : 'border-borderSubtle text-gray-300'}">Errado</button></div></div>
+    ${d.certo ? '' : fld('qTrecho', 'Trecho alterado na assertiva (grifo vermelho)', d.trecho, 'Ex.: salvo quando')}</div></div>`;
+  else if (d.tipo === 'multipla') box.innerHTML = `<div class="space-y-3">${area('qEnun', 'Pergunta', d.enunciado, 'Ex.: Segundo a Súmula 599 do STJ, o princípio da insignificância…', 2)}
+    <div class="space-y-2"><span class="block text-xs font-medium text-gray-400">Alternativas (marque a correta)</span>${d.alternativas.map((a, i) => `<div class="flex items-center gap-2"><button data-act="qCorreta" data-i="${i}" class="w-9 h-9 shrink-0 rounded-full border-2 ${d.correta === i ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300' : 'border-borderSubtle text-gray-500'} text-xs font-bold" aria-label="Marcar como correta">${'ABCDE'[i]}</button><input value="${esc(a)}" class="qAlt flex-1 px-3 py-2 rounded-xl bg-bg border border-borderSubtle focus:outline-none focus:border-brand">${d.alternativas.length > 2 ? `<button data-act="qAltDel" data-i="${i}" class="p-2 text-gray-500 hover:text-rose-400" aria-label="Remover"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}</div>`).join('')}
+    ${d.alternativas.length < 5 ? `<button data-act="qAltAdd" class="text-xs text-brand hover:underline">+ alternativa</button>` : ''}</div></div>`;
+  else if (d.tipo === 'lacuna') box.innerHTML = `<div class="space-y-3">${area('qTexto', 'Frase com a lacuna: use ___ (três sublinhados) onde fica a resposta', d.texto, 'Ex.: O princípio da insignificância é ___ aos crimes contra a administração pública.', 3)}
+    <button data-act="qLacuna" class="text-xs text-brand hover:underline">Inserir ___ no cursor</button>
+    <div class="grid sm:grid-cols-2 gap-3">${fld('qResp', 'Resposta', d.resposta, 'Ex.: inaplicável')}${fld('qAceitas', 'Outras respostas aceitas (separe com ;)', (d.aceitas || []).join('; '), 'Ex.: não aplicável')}</div>
+    ${fld('qOpcoes', 'Opções para tocar em vez de digitar (opcional, separe com ;, inclua a resposta)', (d.opcoes || []).join('; '), 'Ex.: inaplicável; aplicável; excepcionalmente aplicável')}</div>`;
+  else box.innerHTML = `<div class="space-y-3">${area('qTexto', 'Frase com a(s) palavra(s) errada(s)', d.texto, 'Ex.: São Poderes da União, independentes e soberanos entre si, o Legislativo, o Executivo e o Judiciário.', 3)}
+    <div><span class="block text-xs font-medium text-gray-400 mb-1">Toque nas palavras que estão erradas</span><div id="qToks" class="p-3 rounded-xl bg-bg border border-borderSubtle text-base leading-relaxed min-h-[52px]"></div></div>
+    ${fld('qCorretas', 'Palavra(s) certa(s), para a correção (separe com ;)', (d.corretas || []).join('; '), 'Ex.: harmônicos')}</div>`;
+  if (d.tipo === 'palavra') { const t = $('#qTexto'); const draw = () => { d.texto = t.value; $('#qToks').innerHTML = tokens(d.texto).map(tk => tk.w ? `<span data-act="qTok" data-w="${esc(tk.t)}" class="tok ${(d.erradas || []).some(e => norm(e) === norm(tk.t)) ? 'bad' : ''}">${esc(tk.t)}</span>` : esc(tk.t)).join('') || '<span class="text-gray-500 text-sm">A frase aparece aqui.</span>'; }; t.oninput = draw; draw(); }
+  icons();
+}
+function salvarQ() {
+  syncDraft(); const d = qDraft;
+  d.categoria = val('qCat'); d.tribunal = val('qTrib'); d.ref = val('qRef'); d.explicacao = val('qExpl'); d.fundamento = val('qFund'); d.destaque = val('qDest'); d.fonte = val('qFonte');
+  const err = validaQ(d); if (err) { toast(err); return; }
+  const out = limpaQ(d); if (!out.id) { out.id = uid('q'); out.criadoEm = Date.now(); out.ordem = Date.now(); }
+  put('questoes', out.id, out); closeModal(); toast('Questão salva.'); render();
+}
+function validaQ(d) {
+  if (!d.licaoId || !S.licoes[d.licaoId]) return 'Escolha uma lição antes.';
+  if (d.tipo === 'ce' && !String(d.enunciado || '').trim()) return 'Escreva a assertiva.';
+  if (d.tipo === 'multipla') { if (!String(d.enunciado || '').trim()) return 'Escreva a pergunta.'; if (d.alternativas.filter(a => String(a).trim()).length < 2) return 'Preencha pelo menos duas alternativas.'; if (!String(d.alternativas[d.correta] || '').trim()) return 'A alternativa marcada como correta está vazia.'; }
+  if (d.tipo === 'lacuna') { if (!/_{3,}/.test(d.texto || '')) return 'Marque a lacuna com ___ na frase.'; if (!String(d.resposta || '').trim()) return 'Informe a resposta da lacuna.'; }
+  if (d.tipo === 'palavra') { if (!String(d.texto || '').trim()) return 'Escreva a frase.'; if (!(d.erradas || []).length) return 'Toque em pelo menos uma palavra errada.'; }
+  return '';
+}
+function limpaQ(d) {
+  const base = { id: d.id, licaoId: d.licaoId, tipo: d.tipo, categoria: d.categoria || 'outro', tribunal: d.tribunal || '', ref: d.ref || '', explicacao: d.explicacao || '', fundamento: d.fundamento || '', destaque: d.destaque || '', fonte: d.fonte || '', criadoEm: d.criadoEm, ordem: d.ordem };
+  if (d.tipo === 'ce') return { ...base, enunciado: d.enunciado, certo: !!d.certo, trecho: d.certo ? '' : (d.trecho || '') };
+  if (d.tipo === 'multipla') { const alts = d.alternativas.map(a => String(a).trim()); const certa = alts[d.correta]; const f = alts.filter(Boolean); return { ...base, enunciado: d.enunciado, alternativas: f, correta: Math.max(0, f.indexOf(certa)) }; }
+  if (d.tipo === 'lacuna') return { ...base, texto: d.texto, resposta: d.resposta, aceitas: d.aceitas || [], opcoes: d.opcoes || [] };
+  return { ...base, texto: d.texto, erradas: d.erradas || [], corretas: d.corretas || [] };
+}
+function tokens(t) { return (String(t || '').match(/[\p{L}\p{N}ºª§°\-]+|[^\p{L}\p{N}ºª§°\-]+/gu) || []).map(x => ({ t: x, w: /[\p{L}\p{N}]/u.test(x) })); }
+
+/* ============ player ============ */
+let P = null;
+function iniciar(mode, fila, extra = {}) {
+  if (!fila.length) { toast('Nada para praticar aqui.'); return; }
+  P = { mode, fila: [...fila], idx: 0, fase: 'principal', erros: [], res: [], combo: 0, maxCombo: 0, sel: null, checked: false, total: fila.length, ...extra };
+  $('#player').classList.remove('hidden'); $('#pResult').classList.add('hidden'); document.body.style.overflow = 'hidden';
+  $('#pSpeak').classList.toggle('hidden', !(S.geral.voz && 'speechSynthesis' in window));
+  renderQ();
+}
+function fecharPlayer() { $('#player').classList.add('hidden'); document.body.style.overflow = ''; try { speechSynthesis.cancel(); } catch (e) {} P = null; render(); }
+function renderQ() {
+  const q = P.fila[P.idx]; P.sel = null; P.checked = false;
+  $('#pSheet').classList.remove('open'); $('#pCheck').disabled = true; $('#pCheck').classList.remove('hidden');
+  const done = P.fase === 'principal' ? P.idx : P.total; $('#pBar').style.width = (done / P.total * 100) + '%';
+  $('#pCount').innerHTML = P.fase === 'erros' ? `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surfaceHover text-gray-200 text-xs font-semibold"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>Revisando erros</span>` : `Questão ${P.idx + 1} de ${P.fila.length}`;
+  const cb = $('#pCombo'); cb.classList.toggle('hidden', P.combo < 3); cb.querySelector('span').textContent = `Combo x${P.combo}`;
+  const L = S.licoes[q.licaoId]; $('#pMeta').textContent = [q.ref, q.tribunal, P.mode !== 'licao' && L ? L.titulo : ''].filter(Boolean).join(' · ');
+  $('#pTipo').textContent = TIPOS[q.tipo] || '';
+  const B = $('#pBody'); const big = 'text-lg sm:text-xl font-semibold leading-relaxed text-white';
+  if (q.tipo === 'ce') B.innerHTML = `<p class="${big}">${esc(q.enunciado)}</p><div class="grid grid-cols-2 gap-3 mt-5">${['CERTO','ERRADO'].map((l, i) => `<button data-act="pick" data-v="${i === 0 ? 1 : 0}" class="opt py-5 rounded-2xl bg-surface border-2 border-borderSubtle hover:border-gray-500 font-bold text-base">${l}</button>`).join('')}</div>`;
+  else if (q.tipo === 'multipla') { P.ordem = shuffle(q.alternativas.map((_, i) => i)); B.innerHTML = `<p class="${big}">${esc(q.enunciado)}</p><div class="space-y-3 mt-5">${P.ordem.map(i => `<button data-act="pick" data-v="${i}" class="opt w-full text-left px-5 py-4 rounded-2xl bg-surface border-2 border-borderSubtle hover:border-gray-500 font-medium">${esc(q.alternativas[i])}</button>`).join('')}</div>`; }
+  else if (q.tipo === 'lacuna') { const parts = String(q.texto).split(/_{3,}/); B.innerHTML = `<p class="${big}">${esc(parts[0])}<span id="blank" class="blank">&nbsp;</span>${esc(parts.slice(1).join('___'))}</p>` +
+      (q.opcoes && q.opcoes.length ? `<div class="flex flex-wrap gap-2 mt-5">${shuffle(q.opcoes).map(o => `<button data-act="pickTxt" data-v="${esc(o)}" class="opt px-4 py-3 rounded-2xl bg-surface border-2 border-borderSubtle hover:border-gray-500 font-medium">${esc(o)}</button>`).join('')}</div>`
+      : `<input id="pInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Digite a resposta…" class="mt-5 w-full px-4 py-4 rounded-2xl bg-surface border-2 border-brand/60 text-lg text-white focus:outline-none focus:border-brand">`);
+    const inp = $('#pInput'); if (inp) { inp.oninput = () => { P.sel = inp.value; $('#blank').textContent = inp.value || ' '; $('#pCheck').disabled = !inp.value.trim(); }; inp.onkeydown = e => { if (e.key === 'Enter' && inp.value.trim()) { e.preventDefault(); P.checked ? proxima() : verificar(); } }; setTimeout(() => inp.focus(), 50); } }
+  else { P.sel = new Set(); B.innerHTML = `<div class="text-lg sm:text-xl font-semibold leading-loose text-white">${tokens(q.texto).map((tk, i) => tk.w ? `<span data-act="tok" data-i="${i}" class="tok">${esc(tk.t)}</span>` : esc(tk.t)).join('')}</div><p class="text-sm text-gray-400 mt-4">Toque nas palavras erradas. Toque de novo para desmarcar.</p>`; }
+  icons();
+}
+function verificar() {
+  if (!P || P.checked) return; const q = P.fila[P.idx]; let ok = false, gab = '';
+  $$('#pBody .opt').forEach(b => b.classList.remove('border-brand', 'bg-brand/10'));
+  if (q.tipo === 'ce') { ok = (P.sel === '1') === !!q.certo; gab = q.certo ? 'Certo' : 'Errado'; $$('#pBody .opt').forEach(b => { const v = b.dataset.v === '1'; if (v === !!q.certo) b.classList.add('border-emerald-500', 'bg-emerald-500/10'); else if (b.dataset.v === P.sel) b.classList.add('border-rose-500', 'bg-rose-500/10'); b.disabled = true; }); }
+  else if (q.tipo === 'multipla') { ok = +P.sel === q.correta; gab = q.alternativas[q.correta]; $$('#pBody .opt').forEach(b => { if (+b.dataset.v === q.correta) b.classList.add('border-emerald-500', 'bg-emerald-500/10'); else if (b.dataset.v === P.sel) b.classList.add('border-rose-500', 'bg-rose-500/10'); b.disabled = true; }); }
+  else if (q.tipo === 'lacuna') {
+    const r = norm(P.sel); const ac = [q.resposta, ...(q.aceitas || [])].map(norm);
+    ok = ac.includes(r); P.quase = !ok && r.length > 4 && ac.some(a => a.length > 4 && lev(a, r) <= 1); if (P.quase) ok = true;
+    gab = q.resposta; const bl = $('#blank'); bl.textContent = ok ? P.sel : q.resposta; bl.style.color = ok ? '#6ee7b7' : '#fca5a5';
+    const inp = $('#pInput'); if (inp) { inp.readOnly = true; inp.classList.remove('border-brand/60'); inp.classList.add(ok ? 'border-emerald-500' : 'border-rose-500'); }
+    $$('#pBody .opt').forEach(b => { if (ac.includes(norm(b.dataset.v))) b.classList.add('border-emerald-500', 'bg-emerald-500/10'); else if (b.dataset.v === P.sel) b.classList.add('border-rose-500', 'bg-rose-500/10'); b.disabled = true; });
+  } else {
+    const tks = tokens(q.texto); const wrong = new Set(tks.map((tk, i) => tk.w && (q.erradas || []).some(e => norm(e) === norm(tk.t)) ? i : -1).filter(i => i >= 0));
+    ok = wrong.size === P.sel.size && [...wrong].every(i => P.sel.has(i));
+    $$('#pBody .tok').forEach(s => { const i = +s.dataset.i; s.classList.remove('on'); if (wrong.has(i)) s.classList.add(P.sel.has(i) ? 'ok' : 'miss'); else if (P.sel.has(i)) s.classList.add('bad'); s.style.pointerEvents = 'none'; });
+    gab = (q.erradas || []).join(', ') + (q.corretas && q.corretas.length ? ' → ' + q.corretas.join(', ') : '');
+  }
+  P.checked = true; P.ultimoOk = ok;
+  if (P.fase === 'principal') { P.res.push({ q, ok }); if (!ok) P.erros.push(q); }
+  P.combo = ok ? P.combo + 1 : 0; P.maxCombo = Math.max(P.maxCombo, P.combo);
+  const cb = $('#pCombo'); cb.classList.toggle('hidden', P.combo < 3); cb.querySelector('span').textContent = `Combo x${P.combo}`;
+  if (P.fase === 'principal') $('#pBar').style.width = ((P.idx + 1) / P.total * 100) + '%';
+  const sh = $('#pSheet'); sh.className = 'sheet fixed left-0 right-0 bottom-0 z-10 border-t ' + (ok ? 'bg-[#0f2a1f] border-emerald-500/40' : 'bg-[#2a1215] border-rose-500/40');
+  $('#fbTitle').textContent = ok ? (P.quase ? 'Correto, mas confira a grafia' : 'Correto!') : 'Resposta: ' + gab;
+  $('#fbTitle').className = 'text-lg font-bold ' + (ok ? 'text-emerald-300' : 'text-rose-300');
+  $('#fbIcon').setAttribute('data-lucide', ok ? 'check' : 'x'); $('#fbIcon').className = 'w-6 h-6 ' + (ok ? 'text-emerald-300' : 'text-rose-300');
+  $('#fbExpl').textContent = (P.quase ? `Resposta exata: ${q.resposta}. ` : '') + (q.explicacao || (ok ? '' : 'Compare com o fundamento abaixo.'));
+  const showDiff = q.tipo === 'ce' && !q.certo && q.trecho; $('#fbDiff').classList.toggle('hidden', !showDiff); if (showDiff) $('#fbDiffText').innerHTML = hl(q.enunciado, q.trecho, 'hl-red');
+  $('#fbFund').classList.toggle('hidden', !q.fundamento); if (q.fundamento) { $('#fbFundText').innerHTML = hl(q.fundamento, q.destaque, 'hl-green'); $('#fbRef').textContent = [q.tribunal, q.ref].filter(Boolean).join(' · '); }
+  const u = safeUrl(q.fonte); $('#fbFonte').classList.toggle('hidden', !u); if (u) $('#fbFonte').href = u;
+  $('#pCheck').classList.add('hidden'); sh.classList.add('open'); icons();
+  setTimeout(() => { const b = sh.querySelector('[data-act="proxima"]'); if (b) b.focus(); }, 60);
+}
+function proxima() {
+  if (!P) return; P.idx++; P.quase = false;
+  if (P.idx >= P.fila.length) {
+    if (P.fase === 'principal' && P.erros.length && P.mode !== 'teste') { P.fase = 'erros'; P.fila = shuffle(P.erros); P.idx = 0; }
+    else { fim(); return; }
+  }
+  renderQ();
+}
+function fim() {
+  const n = P.res.length, a = P.res.filter(r => r.ok).length, pct = n ? Math.round(a / n * 100) : 0;
+  let xp = 0;
+  if (P.mode !== 'teste') {
+    const hoje = dia(), g = S.geral;
+    const passou = P.mode === 'licao' && pct >= 70;
+    xp = a * 2 + (passou ? 10 : 0) + (P.maxCombo >= 5 ? 5 : 0);
+    const h = JSON.parse(JSON.stringify(S.historico[hoje] || { resp: 0, acertos: 0, trilhas: {} })); delete h.id; h.trilhas = h.trilhas || {};
+    P.res.forEach(r => { h.resp++; if (r.ok) h.acertos++; const t = trilhaDeQ(r.q); if (t) { h.trilhas[t] = h.trilhas[t] || { r: 0, a: 0 }; h.trilhas[t].r++; if (r.ok) h.trilhas[t].a++; } });
+    put('historico', hoje, h);
+    P.res.forEach(r => { const cur = S.revisao[r.q.id];
+      if (!r.ok) put('revisao', r.q.id, { erros: ((cur && cur.erros) || 0) + 1, certos: 0, due: Date.now() });
+      else if (cur && P.mode === 'revisao') { const c = (cur.certos || 0) + 1; if (c >= 3) put('revisao', r.q.id, null); else put('revisao', r.q.id, { erros: cur.erros || 0, certos: c, due: Date.now() + [1, 3][c - 1] * 864e5 }); } });
+    if (P.mode === 'licao') { const pl = S.plicoes[P.licaoId] || {}; put('plicoes', P.licaoId, { melhor: Math.max(pl.melhor ?? -1, pct), ultima: pct, tentativas: (pl.tentativas || 0) + 1, data: hoje }); }
+    const streak = g.ultimoDia === hoje ? g.streak : g.ultimoDia === ontem() ? g.streak + 1 : 1;
+    const hj = g.hoje && g.hoje.data === hoje ? g.hoje.n : 0;
+    putGeral({ xp: (g.xp || 0) + xp, streak, ultimoDia: hoje, hoje: { data: hoje, n: hj + (passou ? 1 : 0) }, ultimaLicao: P.mode === 'licao' ? P.licaoId : g.ultimaLicao });
+  }
+  const passou = pct >= 70;
+  $('#rKicker').textContent = P.mode === 'revisao' ? 'Revisão feita' : P.mode === 'teste' ? 'Teste' : P.mode === 'pratica' ? 'Prática livre' : passou ? 'Lição concluída' : 'Quase lá';
+  $('#rTitle').textContent = passou ? (pct === 100 ? 'Gabaritou!' : 'Mandou bem!') : 'Faltou pouco';
+  $('#rPct').textContent = pct + '%'; $('#rSub').textContent = `${a} de ${n} corretas na primeira tentativa` + (P.mode === 'licao' && !passou ? ' · 70% libera a próxima lição' : '');
+  $('#rXp').textContent = `+${xp} XP`; $('#rStreak').textContent = `${S.geral.streak} ${S.geral.streak === 1 ? 'dia' : 'dias'}`;
+  let prox = null; if (P.mode === 'licao') { const L = S.licoes[P.licaoId]; const ls = ordemTrilha(L.trilhaId).filter(l => questoesDe(l.id).length); const i = ls.findIndex(l => l.id === L.id); prox = ls[i + 1] && liberada(ls[i + 1]) ? ls[i + 1] : null; }
+  P.prox = prox; $('#rNext').classList.toggle('hidden', !prox); $('#rRepeat').classList.toggle('hidden', P.mode === 'revisao');
+  $('#pSheet').classList.remove('open'); $('#pResult').classList.remove('hidden'); icons();
+}
+function falar() {
+  if (!P || !('speechSynthesis' in window)) return; const q = P.fila[P.idx];
+  let t = q.tipo === 'ce' || q.tipo === 'multipla' ? q.enunciado : String(q.texto).replace(/_{3,}/g, ' lacuna ');
+  if (q.tipo === 'multipla') t += '. ' + P.ordem.map((i, k) => 'Alternativa ' + 'ABCDE'[k] + ': ' + q.alternativas[i]).join('. ');
+  if (P.checked && q.explicacao) t = q.explicacao;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; const v = speechSynthesis.getVoices().find(v => /pt[-_]BR/i.test(v.lang)); if (v) u.voice = v; u.rate = 1.05; speechSynthesis.speak(u); } catch (e) { toast('Leitura em voz alta indisponível aqui.'); }
+}
+function abrirLicao(id) { const l = S.licoes[id]; if (!l) return; const qs = questoesDe(id); iniciar('licao', qs, { licaoId: id }); }
+
+/* ============ importar / exportar ============ */
+const FORMATO = `{
+  "questoes": [
+    { "trilha": "Direito Penal", "secao": "sumulas", "licao": "Insignificância",
+      "tipo": "ce", "categoria": "sumula", "tribunal": "STJ", "ref": "Súmula 599",
+      "enunciado": "O princípio da insignificância é aplicável aos crimes contra a administração pública.",
+      "certo": false, "trecho": "é aplicável",
+      "explicacao": "A súmula diz o contrário: é inaplicável.",
+      "fundamento": "O princípio da insignificância é inaplicável aos crimes contra a administração pública.",
+      "destaque": "é inaplicável", "fonte": "https://..." },
+    { "area": "lei", "trilha": "Constituição Federal (CF/88)", "secao": "Título I — Dos Princípios Fundamentais", "licao": "Arts. 1º a 4º",
+      "tipo": "lacuna", "categoria": "lei", "tribunal": "CF", "ref": "Art. 2º, CF",
+      "texto": "São Poderes da União, independentes e ___ entre si, o Legislativo, o Executivo e o Judiciário.", "resposta": "harmônicos" },
+    { "tipo": "multipla", "enunciado": "...", "alternativas": ["A", "B", "C", "D"], "correta": 0 },
+    { "tipo": "lacuna", "texto": "Frase com ___ no lugar da resposta.", "resposta": "palavra", "aceitas": [], "opcoes": [] },
+    { "tipo": "palavra", "texto": "Frase com uma palavra trocada.", "erradas": ["trocada"], "corretas": ["certa"] }
+  ]
+}`;
+function modalImport() {
+  openModal(`${head('Importar questões')}
+  <p class="text-sm text-gray-400">Aceita um backup exportado deste app ou um pacote de questões no formato abaixo. Trilhas e lições que não existirem são criadas pelo nome. Em "area" use juris (padrão) ou lei. Na jurisprudência, "secao" é teses, sumulas, informativos ou temas (RG e Repetitivos); na lei seca, é o título ou capítulo, livre.</p>
+  <input id="impFile" type="file" accept=".json,application/json" class="block w-full text-sm text-gray-300 file:mr-3 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-brand file:text-white file:font-semibold">
+  ${area('impTxt', 'Ou cole o JSON aqui', '', '{ "questoes": [ … ] }', 6)}
+  <details class="rounded-xl bg-bg border border-borderSubtle p-3"><summary class="text-sm font-semibold cursor-pointer">Formato do pacote (para pedir ao Claude ou montar à mão)</summary>
+    <div class="flex justify-end mt-2"><button data-act="copiarFormato" class="text-xs text-brand hover:underline">Copiar</button></div><pre class="text-xs text-gray-300 overflow-x-auto whitespace-pre">${esc(FORMATO)}</pre></details>
+  <div class="flex justify-end gap-2"><button data-act="fechar" class="px-4 py-2.5 rounded-xl bg-surfaceHover text-sm">Cancelar</button><button data-act="fazerImport" class="px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold">Importar</button></div>`);
+}
+async function fazerImport() {
+  let txt = val('impTxt'); const f = $('#impFile').files[0]; if (f) txt = await f.text();
+  if (!txt) { toast('Escolha um arquivo ou cole o JSON.'); return; }
+  let data; try { data = JSON.parse(txt); } catch (e) { toast('JSON inválido: ' + e.message); return; }
+  const r = importar(data); closeModal(); toast(`Importado: ${r.q} questões${r.t ? `, ${r.t} trilhas` : ''}${r.l ? `, ${r.l} lições` : ''}${r.ign ? ` (${r.ign} ignoradas por estarem incompletas)` : ''}.`); render();
+}
+function importar(data) {
+  const r = { q: 0, t: 0, l: 0, ign: 0 };
+  if (data && Array.isArray(data.trilhas) && Array.isArray(data.licoes)) { // backup completo
+    data.trilhas.forEach(t => { if (t.id) { put('trilhas', t.id, t); r.t++; } });
+    data.licoes.forEach(l => { if (l.id) { put('licoes', l.id, l); r.l++; } });
+    (data.questoes || []).forEach(q => { if (q.id && q.licaoId) { put('questoes', q.id, q); r.q++; } });
+    ['plicoes', 'revisao', 'historico'].forEach(c => { const v = data[c]; if (v && typeof v === 'object') Object.entries(v).forEach(([k, o]) => put(c, k, o)); });
+    if (data.geral) putGeral(data.geral);
+    return r;
+  }
+  const lista = Array.isArray(data) ? data : (data && data.questoes) || [];
+  let ord = Date.now();
+  lista.forEach(item => {
+    let lid = item.licaoId && S.licoes[item.licaoId] ? item.licaoId : null;
+    if (!lid) {
+      const ar = /lei/i.test(String(item.area || '')) || (!item.area && item.categoria === 'lei') ? 'lei' : 'juris';
+      const tn = String(item.trilha || 'Importadas').trim(), sn = ar === 'lei' ? secLei(item.secao) : secKey(item.secao || CAT2SEC[item.categoria] || ''), ln = String(item.licao || 'Lição importada').trim();
+      let t = trilhasArea(ar).find(x => norm(x.nome) === norm(tn)); if (!t) { t = { id: uid('t'), nome: tn, tipo: ar, descricao: '', cor: CORES[trilhasL().length % CORES.length], ordem: Date.now() + r.t }; put('trilhas', t.id, t); r.t++; }
+      let l = Object.values(S.licoes).find(x => x.trilhaId === t.id && norm(x.titulo) === norm(ln) && secDe(x) === sn);
+      if (!l) { l = { id: uid('l'), trilhaId: t.id, secao: sn, titulo: ln, subtitulo: '', ordem: Date.now() + r.l }; put('licoes', l.id, l); r.l++; }
+      lid = l.id;
+    }
+    const d = { ...item, licaoId: lid, alternativas: item.alternativas || [], correta: +item.correta || 0, certo: item.certo === true || item.certo === 'true' || item.certo === 'C' };
+    if (d.tipo === 'ce' && item.isTrue !== undefined && item.certo === undefined) { d.certo = !!item.isTrue; d.enunciado = item.statement; d.trecho = item.alteredSpan; d.fundamento = item.officialText; d.destaque = item.keySpan; d.explicacao = item.explanation; }
+    if (!d.tipo && item.statement) { d.tipo = 'ce'; d.certo = !!item.isTrue; d.enunciado = item.statement; d.trecho = item.alteredSpan; d.fundamento = item.officialText; d.destaque = item.keySpan; d.explicacao = item.explanation; d.fonte = item.sourceUrl; }
+    if (!TIPOS[d.tipo] || validaQ(d)) { r.ign++; return; }
+    const out = limpaQ(d); out.id = item.id && !S.questoes[item.id] ? String(item.id).replace(/[^\w\-.~:@+]/g, '_') : uid('q'); out.criadoEm = Date.now(); out.ordem = ord++;
+    put('questoes', out.id, out); r.q++;
+  });
+  return r;
+}
+async function exportar() {
+  const strip = m => Object.fromEntries(Object.entries(m).map(([k, v]) => { const o = { ...v }; delete o.id; return [k, o]; }));
+  const data = { app: 'trilhas-juris', versao: 1, exportadoEm: new Date().toISOString(), trilhas: Object.values(S.trilhas), licoes: Object.values(S.licoes), questoes: Object.values(S.questoes), plicoes: strip(S.plicoes), revisao: strip(S.revisao), historico: strip(S.historico), geral: S.geral };
+  const txt = JSON.stringify(data, null, 2); const nome = `trilhas-juris-backup-${dia()}.json`;
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('Backup baixado.'); return; } catch (e) {}
+  openModal(`${head('Backup')}<p class="text-sm text-gray-400">Se o download não começou, copie o texto abaixo e salve num arquivo .json.</p><textarea readonly rows="10" class="w-full px-3 py-2 rounded-xl bg-bg border border-borderSubtle text-xs">${esc(txt)}</textarea><div class="flex justify-end"><button data-act="copiarBackup" class="px-4 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold">Copiar</button></div>`);
+}
+
+/* ============ instalação (PWA) ============ */
+let INSTALL_EVT = null;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL_EVT = e; $$('.instBtn').forEach(b => b.classList.remove('hidden')); if (view === 'ajustes') render(); });
+window.addEventListener('appinstalled', () => { INSTALL_EVT = null; $$('.instBtn').forEach(b => b.classList.add('hidden')); toast('App instalado.'); });
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+/* ============ cliques ============ */
+document.addEventListener('click', async e => {
+  const nav = e.target.closest('[data-nav]'); if (nav) { e.preventDefault(); if (nav.dataset.area) areaSel = nav.dataset.area; go(nav.dataset.nav); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return; const act = a.dataset.act, id = a.dataset.id;
+  switch (act) {
+    case 'fechar': closeModal(); break;
+    case 'abrirTrilha': go('trilha', { trilha: id }); break;
+    case 'abrirLicao': abrirLicao(id); break;
+    case 'praticar': { const qs = licoesDe(id).flatMap(l => questoesDe(l.id)); iniciar('pratica', shuffle(qs).slice(0, 10)); break; }
+    case 'gerTrilha': { const l = licoesDe(id)[0]; if (l) { gSel.lic = l.id; go('gerenciar'); } else modalLicao(null, id); break; }
+    case 'iniciarRevisao': iniciar('revisao', shuffle(revDue()).slice(0, 15).map(r => S.questoes[r.id]).filter(Boolean)); break;
+    case 'sairLicao': fecharPlayer(); break;
+    case 'falar': falar(); break;
+    case 'pick': if (P && !P.checked) { P.sel = a.dataset.v; $$('#pBody .opt').forEach(b => { const on = b === a; b.classList.toggle('border-brand', on); b.classList.toggle('bg-brand/10', on); b.classList.toggle('border-borderSubtle', !on); }); $('#pCheck').disabled = false; } break;
+    case 'pickTxt': if (P && !P.checked) { P.sel = a.dataset.v; $('#blank').textContent = P.sel; $$('#pBody .opt').forEach(b => { const on = b === a; b.classList.toggle('border-brand', on); b.classList.toggle('bg-brand/10', on); b.classList.toggle('border-borderSubtle', !on); }); $('#pCheck').disabled = false; } break;
+    case 'tok': if (P && !P.checked) { const i = +a.dataset.i; P.sel.has(i) ? P.sel.delete(i) : P.sel.add(i); a.classList.toggle('on'); $('#pCheck').disabled = !P.sel.size; } break;
+    case 'verificar': verificar(); break;
+    case 'proxima': proxima(); break;
+    case 'rProxima': { const nx = P && P.prox; fecharPlayer(); if (nx) abrirLicao(nx.id); break; }
+    case 'rVoltar': { const L = P && P.licaoId && S.licoes[P.licaoId]; fecharPlayer(); if (L) go('trilha', { trilha: L.trilhaId }); break; }
+    case 'rRepetir': { const m = P.mode, lid = P.licaoId, orig = P.res.map(r => r.q); fecharPlayer(); m === 'licao' ? abrirLicao(lid) : iniciar(m, m === 'pratica' ? shuffle(orig) : orig); break; }
+    case 'novaTrilha': modalTrilha(null, a.dataset.area || areaSel); break;
+    case 'mtTipo': $('#mtTipo').value = a.dataset.k; $$('.mtTipoBtn').forEach(b => { const on = b === a; b.classList.toggle('bg-brand/15', on); b.classList.toggle('border-brand', on); b.classList.toggle('text-brand', on); b.classList.toggle('border-borderSubtle', !on); b.classList.toggle('text-gray-300', !on); }); break;
+    case 'area': areaSel = a.dataset.k; busca = ''; render(); break;
+    case 'tgTrilhaG': { const k = 'T:' + id; const ab = a.getAttribute('aria-expanded') === 'true'; abertas[k] = !ab; fechadas[k] = ab; render(); break; }
+    case 'tgArea': areaFechada[a.dataset.k] = !areaFechada[a.dataset.k]; render(); break;
+    case 'editTrilha': modalTrilha(id); break;
+    case 'cor': $('#mtCor').value = a.dataset.c; $$('[data-act="cor"]').forEach(b => { b.classList.toggle('border-white', b === a); b.classList.toggle('border-transparent', b !== a); }); break;
+    case 'salvarTrilha': { const nome = val('mtNome'); if (!nome) { toast('Dê um nome à trilha.'); break; } const tid = val('mtId') || uid('t'); const old = S.trilhas[tid] || { ordem: Date.now() }; put('trilhas', tid, { ...old, nome, descricao: val('mtDesc'), cor: val('mtCor'), tipo: val('mtTipo') }); areaSel = val('mtTipo'); closeModal(); if (!val('mtId')) { modalLicao(null, tid); } else render(); break; }
+    case 'delTrilha': confirmar('Apagar a trilha, todas as lições dela e todas as questões dessas lições? Isso não pode ser desfeito (a não ser por um backup).', 'delTrilhaOk', id); break;
+    case 'delTrilhaOk': licoesDe(id).forEach(l => { questoesDe(l.id).forEach(q => { put('questoes', q.id, null); if (S.revisao[q.id]) put('revisao', q.id, null); }); if (S.plicoes[l.id]) put('plicoes', l.id, null); put('licoes', l.id, null); }); put('trilhas', id, null); closeModal(); toast('Trilha apagada.'); if (view === 'trilha') go('trilhas'); else render(); break;
+    case 'novaLicao': modalLicao(null, id); break;
+    case 'novaLicaoSec': modalLicao(null, id, a.dataset.k); break;
+    case 'mlSec': $('#mlSecao').value = a.dataset.k; $$('.mlSecBtn').forEach(b => { const on = b === a; b.classList.toggle('bg-brand/15', on); b.classList.toggle('border-brand', on); b.classList.toggle('text-brand', on); b.classList.toggle('border-borderSubtle', !on); b.classList.toggle('text-gray-300', !on); }); break;
+    case 'tgSec': { const k = id + ':' + a.dataset.k; abertas[k] = !abertas[k]; render(); break; }
+    case 'tgSecG': { const k = id + ':' + a.dataset.k; const ab = a.getAttribute('aria-expanded') === 'true'; abertas[k] = !ab; fechadas[k] = ab; render(); break; }
+    case 'praticarSec': { const qs = (secoes(id).get(a.dataset.k) || []).flatMap(l => questoesDe(l.id)); iniciar('pratica', shuffle(qs).slice(0, 10)); break; }
+    case 'editLicao': modalLicao(id); break;
+    case 'salvarLicao': { const titulo = val('mlTitulo'); if (!titulo) { toast('Dê um título à lição.'); break; } const lid = val('mlId') || uid('l'); const old = S.licoes[lid] || {}; const o = val('mlOrdem'); put('licoes', lid, { ...old, trilhaId: val('mlTrilha'), secao: val('mlSecao'), titulo, secao: isLei(val('mlTrilha')) ? val('mlSecao') : secKey(val('mlSecao')), subtitulo: val('mlSub'), ordem: o !== '' && !isNaN(+o) ? +o : (old.ordem ?? Date.now()) }); gSel.lic = lid; abertas['T:' + val('mlTrilha')] = true; abertas[val('mlTrilha') + ':' + (isLei(val('mlTrilha')) ? secLei(val('mlSecao')) : secKey(val('mlSecao')))] = true; closeModal(); if (view !== 'gerenciar' && view !== 'trilha') go('gerenciar'); else render(); break; }
+    case 'delLicao': confirmar('Apagar esta lição e todas as questões dela?', 'delLicaoOk', id); break;
+    case 'delLicaoOk': questoesDe(id).forEach(q => { put('questoes', q.id, null); if (S.revisao[q.id]) put('revisao', q.id, null); }); if (S.plicoes[id]) put('plicoes', id, null); put('licoes', id, null); gSel.lic = null; closeModal(); toast('Lição apagada.'); render(); break;
+    case 'selLicao': gSel.lic = id; render(); break;
+    case 'testarLicao': iniciar('teste', questoesDe(id)); break;
+    case 'testarQ': iniciar('teste', [S.questoes[id]]); break;
+    case 'novaQ': modalQ(null); break;
+    case 'editQ': modalQ(S.questoes[id]); break;
+    case 'delQ': confirmar('Apagar esta questão?', 'delQOk', id); break;
+    case 'delQOk': put('questoes', id, null); if (S.revisao[id]) put('revisao', id, null); closeModal(); render(); break;
+    case 'qTipo': syncDraft(); qDraft.tipo = a.dataset.t; renderTipoBox(); break;
+    case 'qCerto': syncDraft(); qDraft.certo = a.dataset.v === '1'; renderTipoBox(); break;
+    case 'qCorreta': syncDraft(); qDraft.correta = +a.dataset.i; renderTipoBox(); break;
+    case 'qAltAdd': syncDraft(); qDraft.alternativas.push(''); renderTipoBox(); break;
+    case 'qAltDel': { syncDraft(); const i = +a.dataset.i; qDraft.alternativas.splice(i, 1); if (qDraft.correta >= qDraft.alternativas.length) qDraft.correta = 0; else if (qDraft.correta > i) qDraft.correta--; renderTipoBox(); break; }
+    case 'qLacuna': { const t = $('#qTexto'); const p = t.selectionStart ?? t.value.length; const s = t.selectionEnd ?? p; if (s > p && !val('qResp')) $('#qResp').value = t.value.slice(p, s); t.value = t.value.slice(0, p) + '___' + t.value.slice(s); t.focus(); break; }
+    case 'qTok': { syncDraft(); const w = a.dataset.w; const has = (qDraft.erradas || []).some(x => norm(x) === norm(w)); qDraft.erradas = has ? qDraft.erradas.filter(x => norm(x) !== norm(w)) : [...(qDraft.erradas || []), w]; a.classList.toggle('bad', !has); break; }
+    case 'salvarQ': salvarQ(); break;
+    case 'importar': modalImport(); break;
+    case 'fazerImport': fazerImport(); break;
+    case 'copiarFormato': try { await navigator.clipboard.writeText(FORMATO); toast('Formato copiado.'); } catch (er) { toast('Não consegui copiar; selecione o texto.'); } break;
+    case 'copiarBackup': try { await navigator.clipboard.writeText($('#modalBox textarea').value); toast('Backup copiado.'); } catch (er) { toast('Selecione o texto e copie.'); } break;
+    case 'exportar': exportar(); break;
+    case 'meta': putGeral({ meta: +a.dataset.n }); render(); break;
+    case 'tgDesb': putGeral({ desbloqueio: a.checked }); break;
+    case 'tgVoz': putGeral({ voz: a.checked }); break;
+    case 'zerar': confirmar('Zerar histórico, revisão, XP, sequência e notas das lições? Suas trilhas e questões ficam.', 'zerarOk'); break;
+    case 'zerarOk': ['plicoes', 'revisao', 'historico'].forEach(c => Object.keys(S[c]).forEach(k => put(c, k, null))); putGeral({ xp: 0, streak: 0, ultimoDia: '', hoje: { data: '', n: 0 }, ultimaLicao: '' }); closeModal(); toast('Progresso zerado.'); render(); break;
+    case 'instalar': if (INSTALL_EVT) { INSTALL_EVT.prompt(); const r = await INSTALL_EVT.userChoice.catch(() => null); if (r && r.outcome === 'accepted') INSTALL_EVT = null; } else toast('Use o menu do navegador: "Instalar app" ou "Adicionar à tela inicial".'); break;
+    case 'driveConectar': conectarDrive(); break;
+    case 'driveSync': sync(true); break;
+    case 'driveSair': confirmar('Desconectar o Google Drive neste aparelho? Os dados continuam aqui e no arquivo do Drive.', 'driveSairOk'); break;
+    case 'driveSairOk': closeModal(); desconectarDrive(); break;
+    case 'syncPill': if (!SY.conectado) conectarDrive(); else sync(true); break;
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (!$('#modal').classList.contains('hidden')) closeModal(); return; }
+  if (!P || $('#player').classList.contains('hidden') || !$('#pResult').classList.contains('hidden')) return;
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'Enter') { e.preventDefault(); P.checked ? proxima() : (!$('#pCheck').disabled && verificar()); }
+  const q = P.fila[P.idx]; if (!P.checked && q && q.tipo === 'ce' && /^[cCeE]$/.test(e.key)) { const b = $(`#pBody .opt[data-v="${/c/i.test(e.key) ? 1 : 0}"]`); if (b) b.click(); }
+  if (!P.checked && q && q.tipo === 'multipla' && /^[1-5]$/.test(e.key)) { const b = $$('#pBody .opt')[+e.key - 1]; if (b) b.click(); }
+});
+
+const h0 = location.hash.slice(1); if (VIEWS.includes(h0)) view = h0;
+init();
+}
+</script>
+</body>
+</html>
