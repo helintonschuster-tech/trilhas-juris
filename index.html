@@ -213,12 +213,13 @@ const LKEY = 'trilhas_juris_pwa_v1', SKEY = 'trilhas_juris_sync_v1';
 const MODE = 'local';
 function saveLocal() { try { localStorage.setItem(LKEY, JSON.stringify(S)); } catch (e) { toast('Não consegui salvar neste aparelho (armazenamento cheio?). Exporte um backup.'); } }
 function loadLocal() { try { const raw = localStorage.getItem(LKEY); if (raw) { const p = JSON.parse(raw); COLS.forEach(c => { if (p[c]) S[c] = p[c]; }); if (p.geral) S.geral = { ...DEF_GERAL, ...p.geral }; S.tomb = p.tomb || {}; } } catch (e) {} }
+let LOTE = false; // durante a importação em massa, grava uma vez só no fim
 function put(col, id, obj) {
   const now = Date.now();
   if (col === 'progresso') { const b = JSON.parse(JSON.stringify(obj || {})); delete b.id; S.geral = { ...DEF_GERAL, ...b, _t: now }; }
   else if (obj === null) { delete S[col][id]; S.tomb[col + '/' + id] = now; }
   else { const b = JSON.parse(JSON.stringify(obj)); S[col][id] = { ...b, id, _t: now }; delete S.tomb[col + '/' + id]; }
-  saveLocal(); agendarSync();
+  if (!LOTE) { saveLocal(); agendarSync(); }
 }
 const putGeral = patch => put('progresso', 'geral', { ...S.geral, ...patch });
 
@@ -885,14 +886,28 @@ function modalImport() {
   <div class="flex justify-end gap-2"><button data-act="fechar" class="px-4 py-2.5 rounded-xl bg-surfaceHover text-sm">Cancelar</button><button data-act="fazerImport" class="px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold">Importar</button></div>`);
 }
 async function fazerImport() {
-  let txt = val('impTxt'); const f = $('#impFile').files[0]; if (f) txt = await f.text();
+  const btn = document.querySelector('[data-act="fazerImport"]');
+  if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Importando…'; }
+  try { await fazerImport2(); }
+  catch (e) { toast('Não consegui importar: ' + (e && e.message || e)); }
+  finally { if (btn && document.body.contains(btn)) { btn.disabled = false; btn.textContent = 'Importar'; } }
+}
+async function fazerImport2() {
+  let txt = val('impTxt'); const f = $('#impFile').files[0];
+  if (f) { try { txt = await f.text(); } catch (e) { toast('Não consegui ler o arquivo. Se ele está no Drive, baixe-o para o aparelho e escolha de novo.'); return; } }
   if (!txt) { toast('Escolha um arquivo ou cole o JSON.'); return; }
+  await new Promise(r => setTimeout(r, 30)); // deixa a tela mostrar "Importando…" antes do trabalho pesado
   let data; const ehMd = (f && /\.(md|markdown|txt)$/i.test(f.name)) || /^\s*(---|#)/.test(txt);
   if (ehMd) { data = mdParaPacote(txt); if (!data.length) { toast('Não encontrei questões no Markdown (cada questão começa com "### ").'); return; } }
   else { try { data = JSON.parse(txt); } catch (e) { toast('JSON inválido: ' + e.message); return; } }
   const r = importar(data); closeModal(); toast(`Importado: ${r.q} questões${r.t ? `, ${r.t} trilhas` : ''}${r.l ? `, ${r.l} lições` : ''}${r.ign ? ` (${r.ign} ignoradas por estarem incompletas)` : ''}.`); render();
 }
 function importar(data) {
+  LOTE = true;
+  try { return importar2(data); }
+  finally { LOTE = false; saveLocal(); agendarSync(); }
+}
+function importar2(data) {
   const r = { q: 0, t: 0, l: 0, ign: 0 };
   if (data && Array.isArray(data.trilhas) && Array.isArray(data.licoes)) { // backup completo
     data.trilhas.forEach(t => { if (t.id) { put('trilhas', t.id, t); r.t++; } });
