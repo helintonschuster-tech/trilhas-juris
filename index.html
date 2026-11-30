@@ -808,19 +808,85 @@ const FORMATO = `{
     { "tipo": "palavra", "texto": "Frase com uma palavra trocada.", "erradas": ["trocada"], "corretas": ["certa"] }
   ]
 }`;
+const FORMATO_MD = `# Trilha: Direito Penal e Processo Penal
+cor: #ef4444
+
+## Lição: Súmulas mais cobradas 1
+secao: sumulas
+subtitulo: 9x+ · STJ 661
+
+### Complete a frase · Súmula 661 (STJ)
+tipo: lacuna
+ref: Súmula 661
+tribunal: STJ
+texto: A falta grave ___ da perícia do celular apreendido ou de seus componentes essenciais.
+resposta: prescinde
+opcoes: prescinde | imprescinde | depende
+explicacao: A súmula dispensa a perícia.
+fundamento: A falta grave prescinde da perícia do celular apreendido ou de seus componentes essenciais.
+
+### Certo ou errado · Súmula 661 (STJ)
+tipo: ce
+enunciado: A falta grave imprescinde da perícia do celular apreendido.
+gabarito: Errado
+trecho: imprescinde
+
+### Palavra errada · Súmula 661 (STJ)
+tipo: palavra
+texto: A falta grave depende da perícia do celular apreendido.
+erradas: depende
+corretas: prescinde
+
+### Alternativas · Mosaico
+tipo: multipla
+enunciado: Assinale a alternativa correta.
+- [x] A falta grave prescinde da perícia do celular apreendido.
+- [ ] A falta grave depende da perícia do celular apreendido.`;
+const SEC2CAT = { sumulas: 'sumula', teses: 'tese', informativos: 'informativo', temas: 'tema' };
+function mdParaPacote(txt) {
+  const qs = []; let tri = {}, lic = {}, q = null;
+  const fim = () => { if (q) { qs.push({ q, tri, lic }); q = null; } };
+  const lista = v => String(v || '').split('|').map(x => x.trim()).filter(Boolean);
+  String(txt || '').replace(/\r/g, '').replace(/^﻿?\s*---\n[\s\S]*?\n---\n/, '').replace(/<!--[\s\S]*?-->/g, '').split('\n').forEach(raw => {
+    const l = raw.trim(); if (!l) return; let m;
+    if ((m = l.match(/^###\s*(.*)$/))) { fim(); q = { _alts: [], _corr: 0, _tit: m[1] }; return; }
+    if ((m = l.match(/^##\s*(.*)$/))) { fim(); lic = { titulo: m[1].replace(/^li[çc][ãa]o\s*:\s*/i, '').trim() }; return; }
+    if ((m = l.match(/^#\s*(.*)$/))) { fim(); tri = { nome: m[1].replace(/^trilha\s*:\s*/i, '').trim() }; lic = {}; return; }
+    if (q && (m = l.match(/^[-*]\s*\[( |x|X)\]\s*(.+)$/))) { if (m[1] !== ' ') q._corr = q._alts.length; q._alts.push(m[2].trim()); return; }
+    if (!(m = l.match(/^([A-Za-zÀ-ÿ]+)\s*:\s*(.*)$/))) return;
+    const alvo = q || (lic.titulo !== undefined ? lic : tri); alvo[norm(m[1]).replace(/\s+/g, '')] = m[2].trim();
+  });
+  fim();
+  return qs.map(({ q, tri, lic }) => {
+    const tipo = String(q.tipo || (q._alts.length ? 'multipla' : q.erradas ? 'palavra' : q.resposta ? 'lacuna' : 'ce')).toLowerCase().trim();
+    const sec = lic.secao || '';
+    return {
+      id: q.id || '', _atualiza: !!q.id, tipo, trilha: tri.nome || 'Importadas', licao: lic.titulo || 'Lição importada', secao: sec, area: tri.area || 'juris',
+      _trilhaId: tri.id || '', _trilhaCor: tri.cor || '', _trilhaDesc: tri.descricao || '', _licaoId: lic.id || '', _licaoSub: lic.subtitulo || '',
+      categoria: q.categoria || SEC2CAT[secKey(sec)] || 'outro', tribunal: q.tribunal || '', ref: q.ref || '',
+      enunciado: q.enunciado || '', texto: q.texto || '', certo: /^(c|certo|v|verdadeiro|true|sim)$/i.test(q.gabarito || ''), trecho: q.trecho || '',
+      resposta: q.resposta || '', aceitas: lista(q.aceitas), opcoes: lista(q.opcoes), erradas: lista(q.erradas), corretas: lista(q.corretas),
+      alternativas: q._alts, correta: q._corr, explicacao: q.explicacao || '', fundamento: q.fundamento || '', destaque: q.destaque || '', fonte: q.fonte || ''
+    };
+  });
+}
 function modalImport() {
   openModal(`${head('Importar questões')}
-  <p class="text-sm text-gray-400">Aceita um backup exportado deste app ou um pacote de questões no formato abaixo. Trilhas e lições que não existirem são criadas pelo nome. Em "area" use juris (padrão) ou lei. Na jurisprudência, "secao" é teses, sumulas, informativos ou temas (RG e Repetitivos); na lei seca, é o título ou capítulo, livre.</p>
-  <input id="impFile" type="file" accept=".json,application/json" class="block w-full text-sm text-gray-300 file:mr-3 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-brand file:text-white file:font-semibold">
-  ${area('impTxt', 'Ou cole o JSON aqui', '', '{ "questoes": [ … ] }', 6)}
+  <p class="text-sm text-gray-400">Aceita um backup exportado deste app, um pacote de questões em JSON ou um arquivo Markdown (.md) no formato abaixo. Trilhas e lições que não existirem são criadas pelo nome. Em "area" use juris (padrão) ou lei. Na jurisprudência, "secao" é teses, sumulas, informativos ou temas (RG e Repetitivos); na lei seca, é o título ou capítulo, livre.</p>
+  <input id="impFile" type="file" accept=".json,.md,.markdown,.txt,application/json,text/markdown,text/plain" class="block w-full text-sm text-gray-300 file:mr-3 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-brand file:text-white file:font-semibold">
+  ${area('impTxt', 'Ou cole o JSON ou o Markdown aqui', '', '{ "questoes": [ … ] }  ou  # Trilha: …', 6)}
   <details class="rounded-xl bg-bg border border-borderSubtle p-3"><summary class="text-sm font-semibold cursor-pointer">Formato do pacote (para pedir ao Claude ou montar à mão)</summary>
     <div class="flex justify-end mt-2"><button data-act="copiarFormato" class="text-xs text-brand hover:underline">Copiar</button></div><pre class="text-xs text-gray-300 overflow-x-auto whitespace-pre">${esc(FORMATO)}</pre></details>
+  <details class="rounded-xl bg-bg border border-borderSubtle p-3"><summary class="text-sm font-semibold cursor-pointer">Formato Markdown (.md)</summary>
+    <div class="flex justify-end mt-2"><button data-act="copiarFormatoMd" class="text-xs text-brand hover:underline">Copiar</button></div><pre class="text-xs text-gray-300 overflow-x-auto whitespace-pre">${esc(FORMATO_MD)}</pre></details>
   <div class="flex justify-end gap-2"><button data-act="fechar" class="px-4 py-2.5 rounded-xl bg-surfaceHover text-sm">Cancelar</button><button data-act="fazerImport" class="px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold">Importar</button></div>`);
 }
 async function fazerImport() {
   let txt = val('impTxt'); const f = $('#impFile').files[0]; if (f) txt = await f.text();
   if (!txt) { toast('Escolha um arquivo ou cole o JSON.'); return; }
-  let data; try { data = JSON.parse(txt); } catch (e) { toast('JSON inválido: ' + e.message); return; }
+  let data; const ehMd = (f && /\.(md|markdown|txt)$/i.test(f.name)) || /^\s*(---|#)/.test(txt);
+  if (ehMd) { data = mdParaPacote(txt); if (!data.length) { toast('Não encontrei questões no Markdown (cada questão começa com "### ").'); return; } }
+  else { try { data = JSON.parse(txt); } catch (e) { toast('JSON inválido: ' + e.message); return; } }
   const r = importar(data); closeModal(); toast(`Importado: ${r.q} questões${r.t ? `, ${r.t} trilhas` : ''}${r.l ? `, ${r.l} lições` : ''}${r.ign ? ` (${r.ign} ignoradas por estarem incompletas)` : ''}.`); render();
 }
 function importar(data) {
@@ -840,16 +906,16 @@ function importar(data) {
     if (!lid) {
       const ar = /lei/i.test(String(item.area || '')) || (!item.area && item.categoria === 'lei') ? 'lei' : 'juris';
       const tn = String(item.trilha || 'Importadas').trim(), sn = ar === 'lei' ? secLei(item.secao) : secKey(item.secao || CAT2SEC[item.categoria] || ''), ln = String(item.licao || 'Lição importada').trim();
-      let t = trilhasArea(ar).find(x => norm(x.nome) === norm(tn)); if (!t) { t = { id: uid('t'), nome: tn, tipo: ar, descricao: '', cor: CORES[trilhasL().length % CORES.length], ordem: Date.now() + r.t }; put('trilhas', t.id, t); r.t++; }
-      let l = Object.values(S.licoes).find(x => x.trilhaId === t.id && norm(x.titulo) === norm(ln) && secDe(x) === sn);
-      if (!l) { l = { id: uid('l'), trilhaId: t.id, secao: sn, titulo: ln, subtitulo: '', ordem: Date.now() + r.l }; put('licoes', l.id, l); r.l++; }
+      let t = (item._trilhaId && S.trilhas[item._trilhaId]) || trilhasArea(ar).find(x => norm(x.nome) === norm(tn)); if (!t) { t = { id: item._trilhaId || uid('t'), nome: tn, tipo: ar, descricao: item._trilhaDesc || '', cor: item._trilhaCor || CORES[trilhasL().length % CORES.length], ordem: Date.now() + r.t }; put('trilhas', t.id, t); r.t++; }
+      let l = (item._licaoId && S.licoes[item._licaoId]) || Object.values(S.licoes).find(x => x.trilhaId === t.id && norm(x.titulo) === norm(ln) && secDe(x) === sn);
+      if (!l) { l = { id: item._licaoId || uid('l'), trilhaId: t.id, secao: sn, titulo: ln, subtitulo: item._licaoSub || '', ordem: Date.now() + r.l }; put('licoes', l.id, l); r.l++; }
       lid = l.id;
     }
     const d = { ...item, licaoId: lid, alternativas: item.alternativas || [], correta: +item.correta || 0, certo: item.certo === true || item.certo === 'true' || item.certo === 'C' };
     if (d.tipo === 'ce' && item.isTrue !== undefined && item.certo === undefined) { d.certo = !!item.isTrue; d.enunciado = item.statement; d.trecho = item.alteredSpan; d.fundamento = item.officialText; d.destaque = item.keySpan; d.explicacao = item.explanation; }
     if (!d.tipo && item.statement) { d.tipo = 'ce'; d.certo = !!item.isTrue; d.enunciado = item.statement; d.trecho = item.alteredSpan; d.fundamento = item.officialText; d.destaque = item.keySpan; d.explicacao = item.explanation; d.fonte = item.sourceUrl; }
     if (!TIPOS[d.tipo] || validaQ(d)) { r.ign++; return; }
-    const out = limpaQ(d); out.id = item.id && !S.questoes[item.id] ? String(item.id).replace(/[^\w\-.~:@+]/g, '_') : uid('q'); out.criadoEm = Date.now(); out.ordem = ord++;
+    const out = limpaQ(d); const qid = item.id ? String(item.id).replace(/[^\w\-.~:@+]/g, '_') : ''; out.id = qid && (!S.questoes[qid] || item._atualiza) ? qid : uid('q'); out.criadoEm = Date.now(); out.ordem = ord++;
     put('questoes', out.id, out); r.q++;
   });
   return r;
@@ -928,6 +994,7 @@ document.addEventListener('click', async e => {
     case 'importar': modalImport(); break;
     case 'fazerImport': fazerImport(); break;
     case 'copiarFormato': try { await navigator.clipboard.writeText(FORMATO); toast('Formato copiado.'); } catch (er) { toast('Não consegui copiar; selecione o texto.'); } break;
+    case 'copiarFormatoMd': try { await navigator.clipboard.writeText(FORMATO_MD); toast('Formato copiado.'); } catch (er) { toast('Não consegui copiar; selecione o texto.'); } break;
     case 'copiarBackup': try { await navigator.clipboard.writeText($('#modalBox textarea').value); toast('Backup copiado.'); } catch (er) { toast('Selecione o texto e copie.'); } break;
     case 'exportar': exportar(); break;
     case 'meta': putGeral({ meta: +a.dataset.n }); render(); break;
