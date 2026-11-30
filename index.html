@@ -2,7 +2,7 @@
 <html lang="pt-BR" class="dark">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
 <title>Trilhas de Jurisprudência</title>
 <meta name="theme-color" content="#0b0d10" />
 <meta name="description" content="Questões de jurisprudência e lei seca em lições curtas." />
@@ -24,6 +24,9 @@
    PICTURE: o próprio app; na lição, a questão grande e a folha de correção sobe de baixo.
    COLOUR and TYPE: fundo #0b0d10, superfícies #14171c, azul #2d9cdb; verde e vermelho só para certo/errado; Inter.
    LAYOUT: menu lateral no computador, barra inferior no celular, conteúdo em coluna de 4xl. */
+html, body { overflow-x: hidden; max-width: 100%; touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+#player { height: 100vh; height: 100dvh; }
+.tok, .opt { touch-action: manipulation; }
 body { padding-top: env(safe-area-inset-top); background:#0b0d10; color:#e5e7eb; font-family:'Inter',system-ui,sans-serif; }
 .hl-green { background:rgba(16,185,129,.22); color:#6ee7b7; border-bottom:2px solid #10b981; padding:1px 4px; border-radius:4px; font-weight:600; }
 .hl-red { background:rgba(239,68,68,.22); color:#fca5a5; border-bottom:2px solid #ef4444; padding:1px 4px; border-radius:4px; font-weight:600; }
@@ -42,16 +45,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <body class="min-h-screen flex flex-col md:flex-row bg-bg text-gray-100 antialiased selection:bg-brand/30">
 
 <!-- Cabeçalho mobile -->
-<header class="md:hidden flex items-center justify-between px-4 py-3 bg-surface border-b border-borderSubtle sticky top-0 z-30">
-  <div class="flex items-center gap-2">
-    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-brand/15 text-brand"><i data-lucide="scale" class="w-4 h-4"></i></span>
-    <div class="text-xs font-bold text-brand leading-tight">TRILHAS DE<br>JURISPRUDÊNCIA</div>
+<header class="md:hidden flex items-center justify-between gap-2 px-3 py-2.5 bg-surface border-b border-borderSubtle sticky top-0 z-30">
+  <div class="flex items-center gap-2 min-w-0">
+    <span class="inline-flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-brand/15 text-brand"><i data-lucide="scale" class="w-4 h-4"></i></span>
+    <div class="hidden min-[430px]:block text-[11px] font-bold text-brand leading-tight truncate">TRILHAS DE<br>JURISPRUDÊNCIA</div>
   </div>
-  <div class="flex items-center gap-2">
-    <span class="stat-streak text-xs font-semibold px-2.5 py-1 rounded-full bg-surfaceHover border border-borderSubtle text-amber-300 inline-flex items-center gap-1"><i data-lucide="flame" class="w-3.5 h-3.5"></i><b>0</b></span>
-    <span class="stat-xp text-xs font-semibold px-2.5 py-1 rounded-full bg-surfaceHover border border-borderSubtle text-sky-300 inline-flex items-center gap-1"><i data-lucide="zap" class="w-3.5 h-3.5"></i><b>0</b></span>
-    <button data-act="syncPill" class="syncPill text-xs font-semibold px-2.5 py-1 rounded-full border border-borderSubtle text-gray-400 inline-flex items-center gap-1" aria-label="Sincronização com o Google Drive"><i data-lucide="cloud" class="w-3.5 h-3.5"></i><span>Drive</span></button>
-    <button data-nav="ajustes" class="p-2 rounded-lg text-gray-300 hover:bg-surfaceHover" aria-label="Ajustes"><i data-lucide="sliders-horizontal" class="w-5 h-5"></i></button>
+  <div class="flex items-center gap-1.5 shrink-0">
+    <span class="stat-streak text-xs font-semibold px-2 py-1 rounded-full bg-surfaceHover border border-borderSubtle text-amber-300 inline-flex items-center gap-1"><i data-lucide="flame" class="w-3.5 h-3.5"></i><b>0</b></span>
+    <span class="stat-xp text-xs font-semibold px-2 py-1 rounded-full bg-surfaceHover border border-borderSubtle text-sky-300 inline-flex items-center gap-1"><i data-lucide="zap" class="w-3.5 h-3.5"></i><b>0</b></span>
+    <button data-act="syncPill" class="syncPill text-xs font-semibold px-2 py-1 rounded-full border border-borderSubtle text-gray-400 inline-flex items-center gap-1" aria-label="Sincronização com o Google Drive"><i data-lucide="cloud" class="w-3.5 h-3.5"></i><span class="hidden min-[400px]:inline">Drive</span></button>
+    <button data-nav="ajustes" class="p-1.5 rounded-lg text-gray-300 hover:bg-surfaceHover" aria-label="Ajustes"><i data-lucide="sliders-horizontal" class="w-5 h-5"></i></button>
   </div>
 </header>
 
@@ -105,14 +108,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 </nav>
 
 <!-- Player da lição (tela cheia) -->
-<div id="player" class="hidden fixed inset-0 z-50 bg-bg flex flex-col">
+<div id="player" class="hidden fixed inset-x-0 top-0 z-50 bg-bg flex flex-col">
   <div class="max-w-2xl w-full mx-auto px-4 pt-4 flex items-center gap-3">
     <button data-act="sairLicao" class="p-2 -ml-2 rounded-lg text-gray-400 hover:text-white hover:bg-surfaceHover" aria-label="Sair da lição"><i data-lucide="x" class="w-6 h-6"></i></button>
     <div class="flex-1 h-3 rounded-full bg-surfaceHover overflow-hidden"><div id="pBar" class="h-full bg-brand rounded-full transition-all" style="width:0%"></div></div>
     <button id="pSpeak" data-act="falar" class="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-surfaceHover" aria-label="Ler em voz alta"><i data-lucide="volume-2" class="w-5 h-5"></i></button>
   </div>
-  <div class="flex-1 overflow-y-auto">
-    <div class="max-w-2xl mx-auto px-4 pt-4 pb-72 space-y-4">
+  <div id="pScroll" class="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+    <div class="max-w-2xl mx-auto px-4 pt-4 pb-8 space-y-4">
       <div class="flex items-center justify-between gap-2 min-h-[28px]">
         <span id="pCount" class="text-sm text-gray-400"></span>
         <span id="pCombo" class="hidden text-xs font-bold px-3 py-1 rounded-full bg-amber-400 text-gray-900 inline-flex items-center gap-1"><i data-lucide="flame" class="w-3.5 h-3.5"></i><span></span></span>
@@ -122,10 +125,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       <div id="pBody"></div>
     </div>
   </div>
-  <div class="border-t border-borderSubtle bg-bg">
+  <div class="shrink-0 border-t border-borderSubtle bg-bg" style="padding-bottom: env(safe-area-inset-bottom)">
     <div class="max-w-2xl mx-auto p-4"><button id="pCheck" data-act="verificar" disabled class="w-full py-4 rounded-2xl bg-brand hover:bg-brandHover disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-base">Verificar</button></div>
   </div>
-  <div id="pSheet" class="sheet fixed left-0 right-0 bottom-0 z-10 border-t">
+  <div id="pSheet" class="sheet fixed left-0 right-0 bottom-0 z-10 border-t" style="padding-bottom: env(safe-area-inset-bottom)">
     <div class="max-w-2xl mx-auto p-5 space-y-3 max-h-[70vh] overflow-y-auto">
       <div class="flex items-center gap-2"><i id="fbIcon" data-lucide="check" class="w-6 h-6"></i><h3 id="fbTitle" class="text-lg font-bold"></h3></div>
       <p id="fbExpl" class="text-sm text-gray-200 leading-relaxed"></p>
@@ -421,7 +424,7 @@ function vHoje(el) {
     <span class="flex-1"><span class="block font-semibold text-white">${nRev ? `${nRev} ${nRev === 1 ? 'item' : 'itens'} para revisar` : 'Tudo em dia na revisão'}</span><span class="block text-sm text-gray-400">${nRev ? 'Questões que você errou voltam aqui em intervalos crescentes.' : 'Quando errar algo, ele aparece aqui para revisão.'}</span></span>
     <i data-lucide="chevron-right" class="w-5 h-5 text-gray-500"></i></button>
   ${outras.length ? `<div class="flex items-center justify-between pt-2"><h3 class="text-sm font-semibold text-gray-300">Outras trilhas</h3><button data-nav="trilhas" class="text-xs text-brand hover:underline">Ver todas</button></div>
-  <div class="grid sm:grid-cols-2 gap-3">${outras.map(trilhaCard).join('')}</div>` : ''}`;
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${outras.map(trilhaCard).join('')}</div>` : ''}`;
 }
 function trilhaCard(t) {
   const p = progTrilha(t.id); const nq = licoesDe(t.id).reduce((s, l) => s + questoesDe(l.id).length, 0);
@@ -441,7 +444,7 @@ function vTrilhas(el) {
   ${!tsA.length ? card(`<div class="text-center space-y-3 py-4"><div class="w-12 h-12 rounded-full bg-brand/15 text-brand mx-auto flex items-center justify-center"><i data-lucide="${AREAS[areaSel].ic}" class="w-6 h-6"></i></div>
       <p class="text-sm text-gray-400">${lei ? 'Nenhuma lei ainda. Crie uma (ex.: CF/88, Código Penal, Lei 8.429/1992) e divida em lições por título ou capítulo.' : 'Nenhuma matéria ainda. Crie uma (ex.: Direito Penal).'}</p>
       <button data-act="novaTrilha" data-area="${areaSel}" class="px-4 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold">${lei ? 'Criar lei' : 'Criar matéria'}</button></div>`)
-    : `<div class="grid sm:grid-cols-2 gap-3">${ts.map(trilhaCard).join('') || '<p class="text-sm text-gray-400">Nada com esse nome.</p>'}</div>`}`;
+    : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${ts.map(trilhaCard).join('') || '<p class="text-sm text-gray-400">Nada com esse nome.</p>'}</div>`}`;
   const inp = $('#buscaTrilha'); inp.oninput = () => { busca = inp.value; const pos = inp.selectionStart; vTrilhas(el); icons(); const n = $('#buscaTrilha'); n.focus(); n.setSelectionRange(pos, pos); };
 }
 function vTrilha(el) {
@@ -529,7 +532,7 @@ function vGerenciar(el) {
       <button data-act="importar" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface border border-borderSubtle text-xs font-medium hover:bg-surfaceHover"><i data-lucide="upload" class="w-4 h-4"></i>Importar</button>
       <button data-act="novaTrilha" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface border border-borderSubtle text-xs font-medium hover:bg-surfaceHover"><i data-lucide="plus" class="w-4 h-4"></i>Matéria ou lei</button>
     </div></div>
-  <div class="grid md:grid-cols-[310px_minmax(0,1fr)] gap-4">
+  <div class="grid grid-cols-1 md:grid-cols-[310px_minmax(0,1fr)] gap-4">
     <div class="rounded-2xl bg-surface border border-borderSubtle p-2 space-y-1 self-start">
       ${['juris', 'lei'].map(ar => { const tsA = trilhasArea(ar); const abA = !areaFechada[ar];
         return `<div class="${ar === 'lei' ? 'pt-2 mt-1 border-t border-borderSubtle' : ''}"><div class="flex items-center gap-1 px-2 py-2"><button data-act="tgArea" data-k="${ar}" aria-expanded="${abA}" class="flex-1 min-w-0 flex items-center gap-2 text-left text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white">
@@ -626,7 +629,7 @@ function modalQ(q) {
   <div id="qTipoBox"></div>
   ${area('qExpl', 'Explicação curta (aparece na correção)', d.explicacao, 'Ex.: A banca trocou "ainda que" por "salvo quando".', 2)}
   ${area('qFund', 'Fundamento: texto oficial (súmula, tese, ementa, artigo)', d.fundamento, 'Cole o texto oficial', 3)}
-  <div class="grid sm:grid-cols-2 gap-3">${fld('qDest', 'Trecho-chave do fundamento (grifo verde)', d.destaque, 'Ex.: ainda que decorrentes')}${fld('qFonte', 'Link da fonte (https://…)', d.fonte, 'https://')}</div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${fld('qDest', 'Trecho-chave do fundamento (grifo verde)', d.destaque, 'Ex.: ainda que decorrentes')}${fld('qFonte', 'Link da fonte (https://…)', d.fonte, 'https://')}</div>
   <div class="flex items-center gap-2 pt-1"><span class="flex-1"></span><button data-act="fechar" class="px-4 py-2.5 rounded-xl bg-surfaceHover text-sm font-medium">Cancelar</button><button data-act="salvarQ" class="px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold">Salvar questão</button></div>`);
   renderTipoBox();
 }
@@ -646,14 +649,14 @@ function renderTipoBox() {
   const d = qDraft, box = $('#qTipoBox'); if (!box) return;
   $$('.qtab').forEach(b => { const on = b.dataset.t === d.tipo; b.classList.toggle('bg-brand', on); b.classList.toggle('border-brand', on); b.classList.toggle('text-white', on); b.classList.toggle('text-gray-300', !on); b.classList.toggle('border-borderSubtle', !on); });
   if (d.tipo === 'ce') box.innerHTML = `<div class="space-y-3">${area('qEnun', 'Assertiva', d.enunciado, 'Digite a assertiva a ser julgada', 3)}
-    <div class="grid sm:grid-cols-2 gap-3"><div><span class="block text-xs font-medium text-gray-400 mb-1">Gabarito</span><div class="grid grid-cols-2 gap-2"><button data-act="qCerto" data-v="1" class="py-2.5 rounded-xl border font-semibold text-sm ${d.certo ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'border-borderSubtle text-gray-300'}">Certo</button><button data-act="qCerto" data-v="0" class="py-2.5 rounded-xl border font-semibold text-sm ${!d.certo ? 'bg-rose-500/20 border-rose-500 text-rose-300' : 'border-borderSubtle text-gray-300'}">Errado</button></div></div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><span class="block text-xs font-medium text-gray-400 mb-1">Gabarito</span><div class="grid grid-cols-2 gap-2"><button data-act="qCerto" data-v="1" class="py-2.5 rounded-xl border font-semibold text-sm ${d.certo ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'border-borderSubtle text-gray-300'}">Certo</button><button data-act="qCerto" data-v="0" class="py-2.5 rounded-xl border font-semibold text-sm ${!d.certo ? 'bg-rose-500/20 border-rose-500 text-rose-300' : 'border-borderSubtle text-gray-300'}">Errado</button></div></div>
     ${d.certo ? '' : fld('qTrecho', 'Trecho alterado na assertiva (grifo vermelho)', d.trecho, 'Ex.: salvo quando')}</div></div>`;
   else if (d.tipo === 'multipla') box.innerHTML = `<div class="space-y-3">${area('qEnun', 'Pergunta', d.enunciado, 'Ex.: Segundo a Súmula 599 do STJ, o princípio da insignificância…', 2)}
     <div class="space-y-2"><span class="block text-xs font-medium text-gray-400">Alternativas (marque a correta)</span>${d.alternativas.map((a, i) => `<div class="flex items-center gap-2"><button data-act="qCorreta" data-i="${i}" class="w-9 h-9 shrink-0 rounded-full border-2 ${d.correta === i ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300' : 'border-borderSubtle text-gray-500'} text-xs font-bold" aria-label="Marcar como correta">${'ABCDE'[i]}</button><input value="${esc(a)}" class="qAlt flex-1 px-3 py-2 rounded-xl bg-bg border border-borderSubtle focus:outline-none focus:border-brand">${d.alternativas.length > 2 ? `<button data-act="qAltDel" data-i="${i}" class="p-2 text-gray-500 hover:text-rose-400" aria-label="Remover"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}</div>`).join('')}
     ${d.alternativas.length < 5 ? `<button data-act="qAltAdd" class="text-xs text-brand hover:underline">+ alternativa</button>` : ''}</div></div>`;
   else if (d.tipo === 'lacuna') box.innerHTML = `<div class="space-y-3">${area('qTexto', 'Frase com a lacuna: use ___ (três sublinhados) onde fica a resposta', d.texto, 'Ex.: O princípio da insignificância é ___ aos crimes contra a administração pública.', 3)}
     <button data-act="qLacuna" class="text-xs text-brand hover:underline">Inserir ___ no cursor</button>
-    <div class="grid sm:grid-cols-2 gap-3">${fld('qResp', 'Resposta', d.resposta, 'Ex.: inaplicável')}${fld('qAceitas', 'Outras respostas aceitas (separe com ;)', (d.aceitas || []).join('; '), 'Ex.: não aplicável')}</div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${fld('qResp', 'Resposta', d.resposta, 'Ex.: inaplicável')}${fld('qAceitas', 'Outras respostas aceitas (separe com ;)', (d.aceitas || []).join('; '), 'Ex.: não aplicável')}</div>
     ${fld('qOpcoes', 'Opções para tocar em vez de digitar (opcional, separe com ;, inclua a resposta)', (d.opcoes || []).join('; '), 'Ex.: inaplicável; aplicável; excepcionalmente aplicável')}</div>`;
   else box.innerHTML = `<div class="space-y-3">${area('qTexto', 'Frase com a(s) palavra(s) errada(s)', d.texto, 'Ex.: São Poderes da União, independentes e soberanos entre si, o Legislativo, o Executivo e o Judiciário.', 3)}
     <div><span class="block text-xs font-medium text-gray-400 mb-1">Toque nas palavras que estão erradas</span><div id="qToks" class="p-3 rounded-xl bg-bg border border-borderSubtle text-base leading-relaxed min-h-[52px]"></div></div>
@@ -697,7 +700,7 @@ function iniciar(mode, fila, extra = {}) {
 function fecharPlayer() { $('#player').classList.add('hidden'); document.body.style.overflow = ''; try { speechSynthesis.cancel(); } catch (e) {} P = null; render(); }
 function renderQ() {
   const q = P.fila[P.idx]; P.sel = null; P.checked = false;
-  $('#pSheet').classList.remove('open'); $('#pCheck').disabled = true; $('#pCheck').classList.remove('hidden');
+  $('#pSheet').classList.remove('open'); $('#pScroll').style.paddingBottom = ''; $('#pScroll').scrollTop = 0; $('#pCheck').disabled = true; $('#pCheck').classList.remove('hidden');
   const done = P.fase === 'principal' ? P.idx : P.total; $('#pBar').style.width = (done / P.total * 100) + '%';
   $('#pCount').innerHTML = P.fase === 'erros' ? `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surfaceHover text-gray-200 text-xs font-semibold"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>Revisando erros</span>` : `Questão ${P.idx + 1} de ${P.fila.length}`;
   const cb = $('#pCombo'); cb.classList.toggle('hidden', P.combo < 3); cb.querySelector('span').textContent = `Combo x${P.combo}`;
@@ -743,7 +746,7 @@ function verificar() {
   const showDiff = q.tipo === 'ce' && !q.certo && q.trecho; $('#fbDiff').classList.toggle('hidden', !showDiff); if (showDiff) $('#fbDiffText').innerHTML = hl(q.enunciado, q.trecho, 'hl-red');
   $('#fbFund').classList.toggle('hidden', !q.fundamento); if (q.fundamento) { $('#fbFundText').innerHTML = hl(q.fundamento, q.destaque, 'hl-green'); $('#fbRef').textContent = [q.tribunal, q.ref].filter(Boolean).join(' · '); }
   const u = safeUrl(q.fonte); $('#fbFonte').classList.toggle('hidden', !u); if (u) $('#fbFonte').href = u;
-  $('#pCheck').classList.add('hidden'); sh.classList.add('open'); icons();
+  $('#pCheck').classList.add('hidden'); sh.classList.add('open'); icons(); requestAnimationFrame(() => { const ps = $('#pScroll'); ps.style.paddingBottom = sh.offsetHeight + 'px'; });
   setTimeout(() => { const b = sh.querySelector('[data-act="proxima"]'); if (b) b.focus(); }, 60);
 }
 function proxima() {
@@ -933,7 +936,11 @@ let INSTALL_EVT = null;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL_EVT = e; $$('.instBtn').forEach(b => b.classList.remove('hidden')); if (view === 'ajustes') render(); });
 window.addEventListener('appinstalled', () => { INSTALL_EVT = null; $$('.instBtn').forEach(b => b.classList.add('hidden')); toast('App instalado.'); });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator) {
+  const tinhaSW = !!navigator.serviceWorker.controller; let recarregou = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!tinhaSW || recarregou) return; recarregou = true; if (!P) location.reload(); else toast('Versão nova do app instalada. Ela entra quando você reabrir.'); });
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {}));
+}
 
 /* ============ cliques ============ */
 document.addEventListener('click', async e => {
