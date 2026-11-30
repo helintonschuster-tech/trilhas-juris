@@ -900,6 +900,7 @@ async function fazerImport2() {
   let data; const ehMd = (f && /\.(md|markdown|txt)$/i.test(f.name)) || /^\s*(---|#)/.test(txt);
   if (ehMd) { data = mdParaPacote(txt); if (!data.length) { toast('Não encontrei questões no Markdown (cada questão começa com "### ").'); return; } }
   else { try { data = JSON.parse(txt); } catch (e) { toast('JSON inválido: ' + e.message); return; } }
+  if (data && !Array.isArray(data) && data.questoes && !Array.isArray(data.questoes)) { toast('Esse é o arquivo de dados do próprio app (trilhas-dados.json), que ele já sincroniza sozinho. Para importar questões, escolha o arquivo .md (ex.: trilhas-sumulas-mais-cobradas.md).'); return; }
   const r = importar(data); closeModal(); toast(`Importado: ${r.q} questões${r.t ? `, ${r.t} trilhas` : ''}${r.l ? `, ${r.l} lições` : ''}${r.ign ? ` (${r.ign} ignoradas por estarem incompletas)` : ''}.`); render();
 }
 function importar(data) {
@@ -917,7 +918,8 @@ function importar2(data) {
     if (data.geral) putGeral(data.geral);
     return r;
   }
-  const lista = Array.isArray(data) ? data : (data && data.questoes) || [];
+  const lista0 = Array.isArray(data) ? data : (data && data.questoes) || [];
+  const lista = Array.isArray(lista0) ? lista0 : Object.values(lista0);
   let ord = Date.now();
   lista.forEach(item => {
     let lid = item.licaoId && S.licoes[item.licaoId] ? item.licaoId : null;
