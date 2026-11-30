@@ -877,7 +877,7 @@ function mdParaPacote(txt) {
 function modalImport() {
   openModal(`${head('Importar questões')}
   <p class="text-sm text-gray-400">Aceita um backup exportado deste app, um pacote de questões em JSON ou um arquivo Markdown (.md) no formato abaixo. Trilhas e lições que não existirem são criadas pelo nome. Em "area" use juris (padrão) ou lei. Na jurisprudência, "secao" é teses, sumulas, informativos ou temas (RG e Repetitivos); na lei seca, é o título ou capítulo, livre.</p>
-  <input id="impFile" type="file" accept=".json,.md,.markdown,.txt,application/json,text/markdown,text/plain" class="block w-full text-sm text-gray-300 file:mr-3 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-brand file:text-white file:font-semibold">
+  <input id="impFile" type="file" class="block w-full text-sm text-gray-300 file:mr-3 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-brand file:text-white file:font-semibold">
   ${area('impTxt', 'Ou cole o JSON ou o Markdown aqui', '', '{ "questoes": [ … ] }  ou  # Trilha: …', 6)}
   <details class="rounded-xl bg-bg border border-borderSubtle p-3"><summary class="text-sm font-semibold cursor-pointer">Formato do pacote (para pedir ao Claude ou montar à mão)</summary>
     <div class="flex justify-end mt-2"><button data-act="copiarFormato" class="text-xs text-brand hover:underline">Copiar</button></div><pre class="text-xs text-gray-300 overflow-x-auto whitespace-pre">${esc(FORMATO)}</pre></details>
